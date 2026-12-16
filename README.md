@@ -2,6 +2,14 @@
 
 基于大模型 Agent 的健身饮食管理小程序：用户用一句话就能记录饮食、查询当日摄入余额、获取饮食推荐，后端自动完成食物解析、营养计算与数据落库。独立完成后端（Spring Boot + AI Agent）、微信小程序前端及 Docker 部署，已上线公网可真机使用。
 
+## 📱 截图预览
+
+| 今日看板 | AI 助手对话 | 体重趋势 |
+| --- | --- | --- |
+| ![今日看板](docs/screenshots/dashboard.svg) | ![AI 助手对话](docs/screenshots/chat.svg) | ![体重趋势](docs/screenshots/trend.svg) |
+
+> 以上为占位图，替换真实截图的方法见 [docs/screenshots/README.md](docs/screenshots/README.md)。
+
 ## ✨ 功能特性
 
 - **AI 对话助手**：自然语言一句话完成「记录 / 查询 / 推荐 / 看趋势」，意图自动识别分流

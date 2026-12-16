@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#f4f6fa"/>
+  <rect x="2" y="2" width="796" height="446" fill="none" stroke="#d0d5dd" stroke-width="2" stroke-dasharray="8 6" rx="12"/>
+  <text x="400" y="195" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#8a8f98">[ 截图占位 ]</text>
+  <text x="400" y="250" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#2f7bf6" font-weight="bold">体重趋势</text>
+  <text x="400" y="295" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#a0a4ad">用真实截图替换 docs/screenshots/trend.png 即可生效</text>
+</svg>
