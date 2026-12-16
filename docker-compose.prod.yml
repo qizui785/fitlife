@@ -1,0 +1,93 @@
+name: fitlife-prod
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: fitlife-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 里设置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-fitlife}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+    volumes:
+      # 只在数据卷为空时执行，重建库要先删掉 mysql-data 卷
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      # 强制客户端连接字符集为 utf8mb4，避免种子导入时中文被双重编码
+      - ./deploy/mysql/utf8mb4.cnf:/etc/mysql/conf.d/zz-utf8mb4.cnf:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - fitlife
+
+  redis:
+    image: redis/redis-stack-server:latest
+    container_name: fitlife-redis
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - fitlife
+
+  app:
+    build:
+      context: ./backend
+    container_name: fitlife-app
+    restart: unless-stopped
+    environment:
+      # 容器里用服务名连中间件，不再走宿主机端口
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-fitlife}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      # key 只从 .env 注入，留空时 Agent 自动降级成规则链路
+      AI_API_KEY: ${AI_API_KEY:-}
+      WX_APPID: ${WX_APPID:-}
+      WX_SECRET: ${WX_SECRET:-}
+      WX_MOCK: ${WX_MOCK:-true}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fitlife
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: fitlife-nginx
+    restart: unless-stopped
+    ports:
+      # 大陆服务器未备案时 80 端口会被云厂商拦截，先走 8088；
+      # 以后备案下来再改成 "80:80" / "443:443"
+      - "8088:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - fitlife
+
+volumes:
+  mysql-data:
+  redis-data:
+
+networks:
+  fitlife:
+    driver: bridge

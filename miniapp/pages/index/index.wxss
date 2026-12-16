@@ -1,0 +1,182 @@
+.head {
+  margin-bottom: 24rpx;
+}
+
+.ring-card {
+  display: flex;
+  align-items: center;
+  padding: 36rpx 28rpx;
+}
+
+.ring-box {
+  position: relative;
+  width: 220rpx;
+  height: 220rpx;
+  flex-shrink: 0;
+}
+
+.ring-canvas {
+  width: 220rpx;
+  height: 220rpx;
+}
+
+.ring-center {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 220rpx;
+  height: 220rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-value {
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.ring-label {
+  font-size: 20rpx;
+  color: #8a8f98;
+  margin-top: 6rpx;
+}
+
+.ring-meta {
+  flex: 1;
+  padding-left: 36rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.meta-item {
+  display: flex;
+  flex-direction: column;
+  padding: 12rpx 0;
+}
+
+.meta-item + .meta-item {
+  border-top: 1rpx solid #f0f2f6;
+}
+
+.meta-num {
+  font-size: 38rpx;
+  font-weight: 600;
+}
+
+.meta-num.warn {
+  color: #f2603c;
+}
+
+.meta-label {
+  font-size: 22rpx;
+  color: #8a8f98;
+  margin-top: 4rpx;
+}
+
+.macro + .macro {
+  margin-top: 26rpx;
+}
+
+.macro-head {
+  margin-bottom: 12rpx;
+}
+
+.macro-name {
+  font-size: 27rpx;
+  font-weight: 500;
+}
+
+.bar {
+  height: 14rpx;
+  border-radius: 7rpx;
+  background: #eef1f6;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 7rpx;
+}
+
+.agent-row {
+  display: flex;
+  align-items: center;
+}
+
+.agent-input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 24rpx;
+  background: #f5f7fb;
+  border-radius: 40rpx;
+  font-size: 27rpx;
+}
+
+.agent-placeholder {
+  color: #b0b6c0;
+  font-size: 26rpx;
+}
+
+.agent-send {
+  margin-left: 16rpx;
+  width: 140rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(135deg, #5b9bff, #2f7bf6);
+  color: #fff;
+  font-size: 27rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agent-send.disabled {
+  opacity: 0.6;
+}
+
+.agent-reply {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  background: #f5f8ff;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #2b3240;
+}
+
+.unmatched-tip {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #e08a1e;
+}
+
+.meal + .meal {
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #f0f2f6;
+}
+
+.meal-head {
+  margin-bottom: 12rpx;
+}
+
+.meal-name {
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.food-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8rpx 0;
+}
+
+.food-name {
+  font-size: 26rpx;
+  color: #3b4250;
+}

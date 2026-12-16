@@ -1,0 +1,103 @@
+<view class="page">
+
+  <view class="card profile-head">
+    <view class="avatar">{{avatarText}}</view>
+    <view class="profile-main">
+      <view class="nickname">{{form.nickname || '未命名用户'}}</view>
+      <view class="small muted">{{subTitle}}</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">档案</view>
+
+    <view class="form-row">
+      <text class="form-label">昵称</text>
+      <input class="form-input" value="{{form.nickname}}" bindinput="onNicknameInput" placeholder="给自己起个名字" />
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">性别</text>
+      <picker class="form-picker" range="{{genderOptions}}" value="{{genderIndex}}" bindchange="onGenderChange">
+        <view class="picker-value">{{genderOptions[genderIndex]}} ›</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">出生年份</text>
+      <input class="form-input" type="number" value="{{form.birthYear}}" bindinput="onBirthYearInput" placeholder="2000" />
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">身高</text>
+      <input class="form-input" type="digit" value="{{form.heightCm}}" bindinput="onHeightInput" placeholder="170" />
+      <text class="form-unit">cm</text>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">活动量</text>
+      <picker class="form-picker" range="{{activityOptions}}" value="{{activityIndex}}" bindchange="onActivityChange">
+        <view class="picker-value">{{activityOptions[activityIndex]}} ›</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">目标</text>
+      <picker class="form-picker" range="{{goalOptions}}" value="{{goalIndex}}" bindchange="onGoalChange">
+        <view class="picker-value">{{goalOptions[goalIndex]}} ›</view>
+      </picker>
+    </view>
+
+    <view class="form-row">
+      <text class="form-label">目标体重</text>
+      <input class="form-input" type="digit" value="{{form.targetWeightKg}}" bindinput="onTargetWeightInput" placeholder="选填" />
+      <text class="form-unit">kg</text>
+    </view>
+
+    <view class="btn btn-primary save-btn" bindtap="saveProfile">{{saving ? '保存中…' : '保存档案并重算目标'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="between">
+      <text class="section-title">每日目标</text>
+      <text class="small muted" wx:if="{{target}}">BMR {{target.bmr}} / TDEE {{target.tdee}}</text>
+    </view>
+    <view class="target-grid" wx:if="{{target}}">
+      <view class="target-item">
+        <text class="target-num">{{target.kcal}}</text>
+        <text class="target-label">热量 kcal</text>
+      </view>
+      <view class="target-item">
+        <text class="target-num">{{target.proteinG}}</text>
+        <text class="target-label">蛋白质 g</text>
+      </view>
+      <view class="target-item">
+        <text class="target-num">{{target.carbsG}}</text>
+        <text class="target-label">碳水 g</text>
+      </view>
+      <view class="target-item">
+        <text class="target-num">{{target.fatG}}</text>
+        <text class="target-label">脂肪 g</text>
+      </view>
+    </view>
+    <view class="btn btn-plain recalc-btn" bindtap="recalcTarget">按当前档案重算</view>
+  </view>
+
+  <view class="card">
+    <view class="action-row" bindtap="clearMemory">
+      <text>清空助手对话记忆</text>
+      <text class="muted small">›</text>
+    </view>
+    <view class="action-row" bindtap="relogin">
+      <text>重新登录（换取新 token）</text>
+      <text class="muted small">›</text>
+    </view>
+    <view class="action-row">
+      <text>后端地址</text>
+      <text class="muted small">{{baseUrl}}</text>
+    </view>
+  </view>
+
+  <view class="footer muted small">FitLife · 健身饮食管理</view>
+
+</view>

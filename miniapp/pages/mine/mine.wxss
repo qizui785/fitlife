@@ -1,0 +1,114 @@
+.profile-head {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 52rpx;
+  background: linear-gradient(135deg, #5b9bff, #2f7bf6);
+  color: #ffffff;
+  font-size: 38rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-main {
+  margin-left: 24rpx;
+}
+
+.nickname {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f2f4f8;
+}
+
+.form-row:last-of-type {
+  border-bottom: none;
+}
+
+.form-label {
+  width: 170rpx;
+  font-size: 27rpx;
+  color: #5b6270;
+}
+
+.form-input {
+  flex: 1;
+  font-size: 28rpx;
+  text-align: right;
+}
+
+.form-unit {
+  margin-left: 10rpx;
+  font-size: 24rpx;
+  color: #8a8f98;
+}
+
+.form-picker {
+  flex: 1;
+}
+
+.picker-value {
+  text-align: right;
+  font-size: 28rpx;
+}
+
+.save-btn {
+  margin-top: 28rpx;
+}
+
+.target-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8rpx;
+}
+
+.target-item {
+  width: 50%;
+  padding: 18rpx 0;
+  box-sizing: border-box;
+}
+
+.target-num {
+  font-size: 38rpx;
+  font-weight: 600;
+}
+
+.target-label {
+  display: block;
+  font-size: 22rpx;
+  color: #8a8f98;
+  margin-top: 4rpx;
+}
+
+.recalc-btn {
+  margin-top: 16rpx;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid #f2f4f8;
+  font-size: 27rpx;
+}
+
+.action-row:last-child {
+  border-bottom: none;
+}
+
+.footer {
+  margin-top: 40rpx;
+  text-align: center;
+}

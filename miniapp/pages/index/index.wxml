@@ -1,0 +1,78 @@
+<view class="page">
+
+  <view class="between head">
+    <view>
+      <view class="title">今天也要好好吃饭</view>
+      <view class="muted small">{{dateLabel}}<text wx:if="{{board.logCount}}"> · 已记录 {{board.logCount}} 条</text></view>
+    </view>
+    <view class="tag" bindtap="goChat">问助手</view>
+  </view>
+
+  <view class="card ring-card">
+    <view class="ring-box">
+      <canvas type="2d" id="kcalRing" class="ring-canvas"></canvas>
+      <view class="ring-center">
+        <text class="ring-value">{{intakeText}}</text>
+        <text class="ring-label">已摄入 kcal</text>
+      </view>
+    </view>
+    <view class="ring-meta">
+      <view class="meta-item">
+        <text class="meta-num">{{targetText}}</text>
+        <text class="meta-label">目标 kcal</text>
+      </view>
+      <view class="meta-item">
+        <text class="meta-num {{over ? 'warn' : ''}}">{{remainText}}</text>
+        <text class="meta-label">{{over ? '已超出 kcal' : '还可吃 kcal'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">三大营养素</view>
+    <view class="macro" wx:for="{{macros}}" wx:key="name">
+      <view class="between macro-head">
+        <text class="macro-name">{{item.name}}</text>
+        <text class="small muted">{{item.intakeText}} / {{item.targetText}} g</text>
+      </view>
+      <view class="bar">
+        <view class="bar-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">一句话记录</view>
+    <view class="agent-row">
+      <input
+        class="agent-input"
+        value="{{agentInput}}"
+        placeholder="午饭吃了米饭和鸡胸肉 150g"
+        placeholder-class="agent-placeholder"
+        confirm-type="send"
+        bindinput="onAgentInput"
+        bindconfirm="sendAgent"
+      />
+      <view class="agent-send {{sending ? 'disabled' : ''}}" bindtap="sendAgent">{{sending ? '识别中' : '发送'}}</view>
+    </view>
+    <view class="agent-reply" wx:if="{{agentReply}}">{{agentReply}}</view>
+    <view class="unmatched-tip" wx:if="{{unmatchedTip}}" bindtap="goChat">{{unmatchedTip}} ›</view>
+  </view>
+
+  <view class="card" wx:if="{{groups.length}}">
+    <view class="section-title">今日饮食</view>
+    <view class="meal" wx:for="{{groups}}" wx:key="meal" wx:for-item="group">
+      <view class="between meal-head">
+        <text class="meal-name">{{group.name}}</text>
+        <text class="small muted">{{group.kcal}} kcal</text>
+      </view>
+      <view class="food-line" wx:for="{{group.items}}" wx:key="id" wx:for-item="log">
+        <text class="food-name">{{log.foodName}}</text>
+        <text class="small muted">{{log.amountG}} g · {{log.kcal}} kcal</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!loading}}">今天还没有记录，试试上面的一句话输入</view>
+
+</view>

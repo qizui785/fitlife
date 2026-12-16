@@ -1,0 +1,69 @@
+<view class="chat-page">
+
+  <view class="chat-head between">
+    <text class="small muted">多轮对话有记忆，可连续追问</text>
+    <text class="reset" bindtap="resetMemory">清空记忆</text>
+  </view>
+
+  <scroll-view class="msg-scroll" scroll-y scroll-into-view="{{scrollTo}}" scroll-with-animation>
+    <view class="msg" wx:for="{{messages}}" wx:key="id">
+      <view class="bubble {{item.role}}">
+        <text class="bubble-text">{{item.text}}</text>
+
+        <view class="source" wx:if="{{item.role === 'agent' && item.intentLabel}}">
+          <text class="chip">{{item.intentLabel}}</text>
+          <text class="chip ghost">{{item.source === 'LLM' ? '大模型' : '规则链路'}}</text>
+        </view>
+
+        <view class="logged" wx:if="{{item.logged.length}}">
+          <view class="logged-item" wx:for="{{item.logged}}" wx:key="id" wx:for-item="log">
+            <text class="small">{{log.foodName}} {{log.amountG}}g</text>
+            <text class="small muted">{{log.kcal}} kcal</text>
+          </view>
+        </view>
+
+        <view class="unmatched" wx:if="{{item.unmatched.length}}">
+          <view class="unmatched-item" wx:for="{{item.unmatched}}" wx:key="name" wx:for-item="miss">
+            <text class="small muted">食物库里没找到「{{miss.name}}」，选一个手动加：</text>
+            <view class="candidates">
+              <text
+                class="candidate"
+                wx:for="{{miss.candidates}}"
+                wx:key="id"
+                wx:for-item="food"
+                data-id="{{food.id}}"
+                data-name="{{food.name}}"
+                bindtap="pickCandidate"
+              >{{food.name}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view id="msg-bottom" class="scroll-bottom"></view>
+  </scroll-view>
+
+  <view class="quick" wx:if="{{showQuick}}">
+    <text
+      class="quick-item"
+      wx:for="{{quickPrompts}}"
+      wx:key="*this"
+      data-text="{{item}}"
+      bindtap="useQuick"
+    >{{item}}</text>
+  </view>
+
+  <view class="input-bar">
+    <input
+      class="chat-input"
+      value="{{input}}"
+      placeholder="说说吃了什么，或者问问今天的状态"
+      placeholder-class="chat-placeholder"
+      confirm-type="send"
+      bindinput="onInput"
+      bindconfirm="send"
+    />
+    <view class="send-btn {{sending ? 'disabled' : ''}}" bindtap="send">{{sending ? '思考中' : '发送'}}</view>
+  </view>
+
+</view>

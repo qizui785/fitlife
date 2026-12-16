@@ -1,0 +1,44 @@
+<view class="page">
+
+  <view class="card">
+    <view class="section-title">记录体重</view>
+    <view class="input-row">
+      <view class="input-box">
+        <text class="input-label">体重</text>
+        <input class="input" type="digit" value="{{weight}}" placeholder="65.5" bindinput="onWeightInput" />
+        <text class="input-unit">kg</text>
+      </view>
+      <view class="input-box">
+        <text class="input-label">体脂</text>
+        <input class="input" type="digit" value="{{bodyFat}}" placeholder="选填" bindinput="onBodyFatInput" />
+        <text class="input-unit">%</text>
+      </view>
+    </view>
+    <view class="btn btn-primary save-btn" bindtap="saveWeight">保存今天</view>
+  </view>
+
+  <view class="card">
+    <view class="between">
+      <text class="section-title">近 30 天</text>
+      <text class="small muted" wx:if="{{points.length}}">{{points.length}} 次记录</text>
+    </view>
+    <canvas type="2d" id="weightChart" class="chart"></canvas>
+    <view class="empty" wx:if="{{!points.length}}">还没有体重记录，先在上面保存一次</view>
+    <view class="chart-foot" wx:if="{{summary}}">
+      <text class="small muted">最新 {{summary.latest}} kg</text>
+      <text class="small {{summary.deltaClass}}">{{summary.deltaText}}</text>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{records.length}}">
+    <view class="section-title">历史记录</view>
+    <view class="record-row" wx:for="{{records}}" wx:key="id">
+      <text class="small muted">{{item.recordDate}}</text>
+      <view class="row">
+        <text class="record-weight">{{item.weightKg}} kg</text>
+        <text class="small muted body-fat" wx:if="{{item.bodyFatPct}}">体脂 {{item.bodyFatPct}}%</text>
+      </view>
+    </view>
+  </view>
+
+</view>

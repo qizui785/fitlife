@@ -1,0 +1,72 @@
+<view class="page">
+
+  <view class="search">
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜食物，比如 米饭 / 鸡胸肉 / mifan"
+      placeholder-class="search-placeholder"
+      confirm-type="search"
+      bindinput="onKeywordInput"
+      bindconfirm="doSearch"
+    />
+    <view class="search-btn" bindtap="doSearch">搜索</view>
+  </view>
+
+  <view class="card">
+    <view class="between">
+      <text class="section-title">食物库</text>
+      <text class="small muted">{{searching ? '搜索中…' : results.length + ' 个结果'}}</text>
+    </view>
+    <view class="food-row" wx:for="{{results}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseFood">
+      <view class="food-main">
+        <text class="food-name">{{item.name}}</text>
+        <text class="small muted">{{item.kcal100g}} kcal/100g · {{item.unitName || '份'}} {{item.unitGrams || 100}}g</text>
+      </view>
+      <text class="add-text">添加</text>
+    </view>
+    <view class="empty" wx:if="{{!searching && !results.length}}">没有搜到，换个关键词试试</view>
+  </view>
+
+  <view class="card">
+    <view class="between">
+      <text class="section-title">今天的记录</text>
+      <text class="small muted">{{totalKcal}} kcal</text>
+    </view>
+    <view class="log-row" wx:for="{{logs}}" wx:key="id">
+      <view class="log-main">
+        <view class="row">
+          <text class="meal-tag">{{item.mealName}}</text>
+          <text class="food-name">{{item.foodName}}</text>
+        </view>
+        <text class="small muted">{{item.amountG}} g · {{item.kcal}} kcal</text>
+      </view>
+      <text class="del" data-id="{{item.id}}" bindtap="removeLog">删除</text>
+    </view>
+    <view class="empty" wx:if="{{!logs.length}}">今天还没有记录</view>
+  </view>
+
+  <view class="mask" wx:if="{{selected}}" bindtap="closeSheet"></view>
+  <view class="sheet" wx:if="{{selected}}">
+    <view class="sheet-title">{{selected.name}}</view>
+    <view class="small muted">{{selected.kcal100g}} kcal/100g · 蛋白质 {{selected.protein100g}}g · 碳水 {{selected.carbs100g}}g · 脂肪 {{selected.fat100g}}g</view>
+
+    <view class="field">
+      <text class="field-label">克数</text>
+      <input class="field-input" type="digit" value="{{grams}}" bindinput="onGramsInput" placeholder="100" />
+      <text class="field-unit">g</text>
+    </view>
+
+    <view class="field">
+      <text class="field-label">餐次</text>
+      <picker class="field-picker" range="{{mealNames}}" value="{{mealIndex}}" bindchange="onMealChange">
+        <view class="picker-value">{{mealNames[mealIndex]}} ›</view>
+      </picker>
+    </view>
+
+    <view class="preview">约 {{previewKcal}} kcal</view>
+
+    <view class="btn btn-primary" bindtap="confirmAdd">加入记录</view>
+  </view>
+
+</view>

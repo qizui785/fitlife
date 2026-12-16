@@ -1,0 +1,15 @@
+# 强制所有链路（含 docker-entrypoint 跑种子脚本的 mysql 客户端）走 utf8mb4。
+# 容器默认 locale 是 POSIX，会让客户端 character_set_client 落成 latin1，
+# 导致 UTF-8 中文被按 latin1 解读再转 utf8mb4 存库（双重编码乱码）。
+# 文件名用 zz- 前缀，保证在 conf.d 里最后加载、覆盖镜像默认值。
+
+[client]
+default-character-set=utf8mb4
+
+[mysql]
+default-character-set=utf8mb4
+
+[mysqld]
+character-set-server=utf8mb4
+collation-server=utf8mb4_0900_ai_ci
+init-connect='SET NAMES utf8mb4'

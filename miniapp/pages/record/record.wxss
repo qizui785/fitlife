@@ -1,0 +1,162 @@
+.search {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 84rpx;
+  padding: 0 28rpx;
+  background: #ffffff;
+  border-radius: 42rpx;
+  font-size: 27rpx;
+  box-shadow: 0 6rpx 18rpx rgba(24, 39, 75, 0.05);
+}
+
+.search-placeholder {
+  color: #b0b6c0;
+  font-size: 26rpx;
+}
+
+.search-btn {
+  margin-left: 16rpx;
+  width: 130rpx;
+  height: 84rpx;
+  border-radius: 42rpx;
+  background: linear-gradient(135deg, #5b9bff, #2f7bf6);
+  color: #fff;
+  font-size: 27rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.food-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f2f4f8;
+}
+
+.food-row:last-child {
+  border-bottom: none;
+}
+
+.food-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.food-name {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.add-text {
+  font-size: 24rpx;
+  color: #2f7bf6;
+  padding: 6rpx 20rpx;
+  background: #eef3fd;
+  border-radius: 24rpx;
+}
+
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f2f4f8;
+}
+
+.log-row:last-child {
+  border-bottom: none;
+}
+
+.log-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.meal-tag {
+  font-size: 20rpx;
+  color: #5b6270;
+  background: #f2f4f8;
+  border-radius: 12rpx;
+  padding: 2rpx 12rpx;
+  margin-right: 12rpx;
+}
+
+.del {
+  font-size: 24rpx;
+  color: #f2603c;
+}
+
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(20, 26, 38, 0.45);
+  z-index: 10;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 11;
+  background: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 8rpx;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  margin-top: 26rpx;
+  padding: 20rpx 24rpx;
+  background: #f5f7fb;
+  border-radius: 18rpx;
+}
+
+.field-label {
+  width: 120rpx;
+  font-size: 27rpx;
+  color: #5b6270;
+}
+
+.field-input {
+  flex: 1;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.field-unit {
+  font-size: 26rpx;
+  color: #8a8f98;
+}
+
+.field-picker {
+  flex: 1;
+}
+
+.picker-value {
+  font-size: 28rpx;
+}
+
+.preview {
+  margin: 26rpx 0 20rpx;
+  font-size: 26rpx;
+  color: #2f7bf6;
+}
