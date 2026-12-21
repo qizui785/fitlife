@@ -34,10 +34,15 @@
       <view class="hero-top between">
         <view class="date-nav">
           <view class="nav-btn" bindtap="prevDay" hover-class="nav-hover">‹</view>
-          <view class="date-box">
-            <text class="date-main">{{dateLabel}}</text>
-            <text class="date-sub">{{board.logCount ? '已记录 ' + board.logCount + ' 条' : '暂无记录'}}</text>
-          </view>
+          <picker class="date-picker" mode="date" value="{{currentDate}}" end="{{maxDate}}" bindchange="onDatePick">
+            <view class="date-box">
+              <view class="date-line">
+                <text class="date-main">{{dateLabel}}</text>
+                <text class="date-caret">▾</text>
+              </view>
+              <text class="date-sub">{{board.logCount ? '已记录 ' + board.logCount + ' 条' : '暂无记录'}}</text>
+            </view>
+          </picker>
           <view class="nav-btn {{isToday ? 'nav-disabled' : ''}}" bindtap="nextDay" hover-class="nav-hover">›</view>
         </view>
         <view class="hero-chip" bindtap="goChat" hover-class="hero-chip-hover">问助手</view>

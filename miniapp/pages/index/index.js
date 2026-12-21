@@ -34,6 +34,7 @@ Page({
     loading: true,
     currentDate: '',
     dateLabel: '',
+    maxDate: '',
     isToday: true,
     slideClass: '',
     board: { targetKcal: 0, intakeKcal: 0, remainKcal: 0, logCount: 0 },
@@ -53,7 +54,8 @@ Page({
     const now = new Date()
     this.setData({
       currentDate: fmt(now),
-      dateLabel: dateLabelOf(now)
+      dateLabel: dateLabelOf(now),
+      maxDate: fmt(now)
     })
   },
 
@@ -123,6 +125,21 @@ Page({
   },
 
   /* ---------------------------- 日期切换 ---------------------------- */
+
+  /** 日期选择器直接跳到任意一天，省去一天天滑动 */
+  onDatePick(e) {
+    const value = e.detail.value
+    if (!value || value === this.data.currentDate) {
+      return
+    }
+    const parts = value.split('-')
+    const picked = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+    this.setData({
+      currentDate: value,
+      dateLabel: dateLabelOf(picked),
+      isToday: value === api.today()
+    }, () => this.reload(value))
+  },
 
   shiftDate(delta) {
     const parts = (this.data.currentDate || api.today()).split('-')

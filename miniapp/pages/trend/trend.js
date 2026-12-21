@@ -28,11 +28,26 @@ Page({
     bodyFat: '',
     points: [],
     records: [],
-    summary: null
+    summary: null,
+    spanIndex: 1,
+    spanOptions: [
+      { label: '7天', days: 7, hint: '近 7 天累计变化' },
+      { label: '30天', days: 30, hint: '近 30 天累计变化' },
+      { label: '90天', days: 90, hint: '近 90 天累计变化' },
+      { label: '全部', days: 3650, hint: '全部记录累计变化' }
+    ]
   },
 
   onShow() {
     this.load()
+  },
+
+  onSpanChange(e) {
+    const index = Number(e.currentTarget.dataset.index)
+    if (index === this.data.spanIndex) {
+      return
+    }
+    this.setData({ spanIndex: index }, () => this.load())
   },
 
   onWeightInput(e) {
@@ -44,7 +59,8 @@ Page({
   },
 
   load() {
-    return api.weightTrend(30)
+    const span = this.data.spanOptions[this.data.spanIndex]
+    return api.weightTrend(span.days)
       .then(list => {
         const points = list || []
         const records = points.slice().reverse()

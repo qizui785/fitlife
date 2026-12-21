@@ -12,7 +12,7 @@
       <text class="th-unit">kg</text>
       <view class="th-delta {{summary.deltaClass}}">{{summary.deltaText}}</view>
     </view>
-    <view class="th-hint">近 30 天累计变化</view>
+    <view class="th-hint">{{spanOptions[spanIndex].hint}}</view>
   </view>
 
   <view class="card">
@@ -33,9 +33,18 @@
   </view>
 
   <view class="card delay-1">
-    <view class="between chart-head">
-      <text class="section-title">趋势曲线</text>
-      <text class="small muted" wx:if="{{points.length}}">按住查看</text>
+    <view class="between chart-top">
+      <text class="section-title no-mb">趋势曲线</text>
+      <text class="small muted" wx:if="{{points.length}}">{{points.length}} 次记录 · 按住查看</text>
+    </view>
+    <view class="seg">
+      <view
+        class="seg-item {{spanIndex === index ? 'active' : ''}}"
+        wx:for="{{spanOptions}}"
+        wx:key="label"
+        data-index="{{index}}"
+        bindtap="onSpanChange"
+      >{{item.label}}</view>
     </view>
     <canvas
       type="2d"

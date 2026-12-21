@@ -74,6 +74,21 @@
   opacity: 0.28;
 }
 
+.date-picker {
+  flex-shrink: 0;
+}
+
+.date-line {
+  display: flex;
+  align-items: center;
+}
+
+.date-caret {
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.55);
+  margin-left: 6rpx;
+}
+
 .date-box {
   display: flex;
   flex-direction: column;
