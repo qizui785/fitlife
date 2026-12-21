@@ -25,6 +25,12 @@ function guessMeal() {
   return 4
 }
 
+function buzz(type) {
+  if (wx.vibrateShort) {
+    wx.vibrateShort({ type: type || 'light' })
+  }
+}
+
 Page({
   data: {
     messages: [],
@@ -43,6 +49,10 @@ Page({
     this.setData({ messages: [{ id: nextId(), role: 'agent', text: WELCOME }] })
   },
 
+  onUnload() {
+    this.clearTyping()
+  },
+
   onInput(e) {
     this.setData({ input: e.detail.value })
   },
@@ -58,23 +68,26 @@ Page({
       return
     }
 
+    buzz('light')
     const messages = this.data.messages.concat({ id: nextId(), role: 'user', text })
     this.setData({ messages, input: '', sending: true }, () => this.scrollToBottom())
 
     api.agentChat(text)
       .then(vo => {
+        buzz('medium')
+        const id = nextId()
         const reply = {
-          id: nextId(),
+          id,
           role: 'agent',
-          text: vo.reply,
+          text: '',
           intentLabel: INTENT_LABELS[vo.intent] || '助手',
           source: vo.source,
           logged: vo.logged || [],
           unmatched: vo.unmatched || []
         }
         this.setData(
-          { messages: this.data.messages.concat(reply), showQuick: false },
-          () => this.scrollToBottom()
+          { messages: this.data.messages.concat(reply), sending: false, showQuick: false },
+          () => this.typeText(id, vo.reply || '')
         )
       })
       .catch(err => {
@@ -83,9 +96,39 @@ Page({
           role: 'agent',
           text: '请求失败：' + (err.message || '请检查后端是否启动')
         }
-        this.setData({ messages: this.data.messages.concat(tip) }, () => this.scrollToBottom())
+        this.setData({ messages: this.data.messages.concat(tip), sending: false }, () => this.scrollToBottom())
       })
-      .then(() => this.setData({ sending: false }))
+  },
+
+  /** 回复逐字输出，结尾再滚到底，避免打字过程滚动抖动 */
+  typeText(id, full) {
+    this.clearTyping()
+    if (!full) {
+      this.scrollToBottom()
+      return
+    }
+    let cursor = 0
+    const step = Math.max(1, Math.ceil(full.length / 26))
+    this._typeTimer = setInterval(() => {
+      cursor = Math.min(cursor + step, full.length)
+      const index = this.data.messages.findIndex(m => m.id === id)
+      if (index < 0) {
+        this.clearTyping()
+        return
+      }
+      this.setData({ ['messages[' + index + '].text']: full.slice(0, cursor) })
+      if (cursor >= full.length) {
+        this.clearTyping()
+        this.scrollToBottom()
+      }
+    }, 30)
+  },
+
+  clearTyping() {
+    if (this._typeTimer) {
+      clearInterval(this._typeTimer)
+      this._typeTimer = null
+    }
   },
 
   /** scroll-top 每次递增，保证连续发送时也能滚到底部 */
@@ -97,6 +140,7 @@ Page({
   /** 未匹配食物点一下，弹窗输入克数后按当前时段就近的餐次入库 */
   pickCandidate(e) {
     const { id, name } = e.currentTarget.dataset
+    buzz('light')
     wx.showModal({
       title: '添加 ' + name,
       editable: true,

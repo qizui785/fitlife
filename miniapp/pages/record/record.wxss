@@ -55,8 +55,8 @@
   font-size: 26rpx;
   font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(135deg, #5b9bff, #2f7bf6);
-  box-shadow: 0 8rpx 20rpx rgba(47, 123, 246, 0.26);
+  background: var(--grad-brand);
+  box-shadow: 0 10rpx 24rpx rgba(139, 92, 246, 0.3);
   transition: transform 0.16s ease;
 }
 

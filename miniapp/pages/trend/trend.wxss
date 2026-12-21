@@ -4,8 +4,8 @@
   overflow: hidden;
   border-radius: 36rpx;
   padding: 34rpx 34rpx 36rpx;
-  background: linear-gradient(140deg, #16306e 0%, #2a5fc4 62%, #2f7bf6 100%);
-  box-shadow: 0 22rpx 54rpx rgba(22, 48, 110, 0.26);
+  background: var(--grad-hero);
+  box-shadow: 0 24rpx 58rpx rgba(49, 46, 129, 0.3);
   animation: fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
@@ -16,7 +16,7 @@
   width: 320rpx;
   height: 320rpx;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(140, 200, 255, 0.45) 0%, rgba(140, 200, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.55) 0%, rgba(167, 139, 250, 0) 70%);
   pointer-events: none;
 }
 

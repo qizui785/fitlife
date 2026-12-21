@@ -1,10 +1,10 @@
-<view class="page">
+<view class="page" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
 
   <!-- ============ 加载骨架屏 ============ -->
   <block wx:if="{{loading}}">
     <view class="hero hero-sk">
       <view class="hero-top between">
-        <view class="sk hero-sk-line" style="width: 300rpx; height: 34rpx;"></view>
+        <view class="sk hero-sk-line" style="width: 240rpx; height: 34rpx;"></view>
         <view class="sk hero-sk-chip"></view>
       </view>
       <view class="hero-main">
@@ -21,24 +21,24 @@
       <view class="sk sk-line" style="width: 72%;"></view>
       <view class="sk sk-line" style="width: 80%;"></view>
     </view>
-    <view class="card">
-      <view class="sk sk-title"></view>
-      <view class="sk sk-line" style="width: 65%;"></view>
-      <view class="sk sk-line" style="width: 75%;"></view>
-    </view>
   </block>
 
   <block wx:else>
 
-    <!-- ============ 今日概览 Hero ============ -->
+    <!-- ============ Hero ============ -->
     <view class="hero">
-      <view class="hero-deco deco-a"></view>
+      <view class="hero-deco deco-a float-slow"></view>
       <view class="hero-deco deco-b"></view>
+      <view class="hero-deco deco-c"></view>
 
       <view class="hero-top between">
-        <view class="flex-1">
-          <view class="hero-greet">今天也要好好吃饭</view>
-          <view class="hero-date">{{dateLabel}}<text wx:if="{{board.logCount}}"> · 已记录 {{board.logCount}} 条</text></view>
+        <view class="date-nav">
+          <view class="nav-btn" bindtap="prevDay" hover-class="nav-hover">‹</view>
+          <view class="date-box">
+            <text class="date-main">{{dateLabel}}</text>
+            <text class="date-sub">{{board.logCount ? '已记录 ' + board.logCount + ' 条' : '暂无记录'}}</text>
+          </view>
+          <view class="nav-btn {{isToday ? 'nav-disabled' : ''}}" bindtap="nextDay" hover-class="nav-hover">›</view>
         </view>
         <view class="hero-chip" bindtap="goChat" hover-class="hero-chip-hover">问助手</view>
       </view>
@@ -62,21 +62,23 @@
           </view>
         </view>
       </view>
+
+      <view class="hero-swipe-tip">左右滑动切换日期</view>
     </view>
 
     <!-- ============ 三大营养素 ============ -->
-    <view class="card delay-1">
+    <view class="card card-glow delay-1">
       <view class="section-title">三大营养素</view>
       <view class="macro" wx:for="{{macros}}" wx:key="name">
         <view class="between macro-head">
           <view class="macro-name-box">
-            <view class="macro-dot" style="background: {{item.color}};"></view>
+            <view class="macro-dot" style="background: {{item.color}}; box-shadow: 0 0 12rpx {{item.color}};"></view>
             <text class="macro-name">{{item.name}}</text>
           </view>
           <text class="small muted num">{{item.intakeText}} / {{item.targetText}} g</text>
         </view>
         <view class="bar">
-          <view class="bar-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+          <view class="bar-fill" style="width: {{item.percent}}%; background: linear-gradient(90deg, {{item.color}}, {{item.color}}b3);"></view>
         </view>
       </view>
     </view>
@@ -84,8 +86,9 @@
     <!-- ============ AI 一句话记录 ============ -->
     <view class="card delay-2">
       <view class="ai-head">
-        <view class="ai-badge">AI</view>
+        <view class="ai-badge float-slow">AI</view>
         <text class="ai-title">一句话记录</text>
+        <text class="ai-hint" wx:if="{{!isToday}}">记到今天</text>
       </view>
       <view class="agent-row">
         <input
@@ -105,13 +108,13 @@
       <view class="unmatched-tip" wx:if="{{unmatchedTip}}" bindtap="goChat">{{unmatchedTip}} ›</view>
     </view>
 
-    <!-- ============ 今日饮食 ============ -->
+    <!-- ============ 当日饮食 ============ -->
     <view class="card delay-3" wx:if="{{groups.length}}">
-      <view class="section-title">今日饮食</view>
+      <view class="section-title">{{isToday ? '今日饮食' : '当天饮食'}}</view>
       <view class="meal" wx:for="{{groups}}" wx:key="meal" wx:for-item="group">
         <view class="between meal-head">
           <view class="meal-name-box">
-            <view class="meal-bar" style="background: {{group.color}};"></view>
+            <view class="meal-bar" style="background: linear-gradient(180deg, {{group.color}}, {{group.color}}80);"></view>
             <text class="meal-name">{{group.name}}</text>
           </view>
           <text class="small muted num">{{group.kcal}} kcal</text>
@@ -123,9 +126,9 @@
       </view>
     </view>
 
-    <view class="empty" wx:elif="{{!loading}}">
+    <view class="empty" wx:else>
       <view class="empty-mark"></view>
-      <text>今天还没有记录，试试上面的一句话输入</text>
+      <text>{{isToday ? '今天还没有记录，试试上面的一句话输入' : '这天没有记录'}}</text>
     </view>
 
   </block>

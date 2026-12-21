@@ -1,33 +1,40 @@
 /* ============================================================
-   FitLife 设计系统
-   统一变量 / 卡片 / 按钮 / 骨架屏 / 动效 / 空状态
+   FitLife 设计系统 v2 · 多彩渐变
    ============================================================ */
 
 page {
-  --brand: #2f7bf6;
-  --brand-light: #5b9bff;
-  --brand-deep: #1e3a8a;
-  --brand-soft: #eef3fd;
+  --brand: #4f6bff;
+  --brand-light: #7c8cff;
+  --brand-soft: #eef0ff;
+  --brand-deep: #312e81;
+  --violet: #8b5cf6;
+  --cyan: #06b6d4;
+  --pink: #ec4899;
+  --amber: #f59e0b;
+  --mint: #10b981;
+  --coral: #f43f5e;
+  --warn: #f43f5e;
 
-  --ink: #1f2430;
-  --ink-2: #5b6270;
-  --ink-3: #8a8f98;
-  --ink-4: #b0b6c0;
+  --ink: #171c2b;
+  --ink-2: #5a6172;
+  --ink-3: #8b91a1;
+  --ink-4: #b4bac7;
 
-  --line: #eef1f6;
-  --bg: #f4f6fa;
+  --line: #eef1f7;
+  --bg: #f5f7fb;
   --card: #ffffff;
 
-  --protein: #4d8dff;
-  --carbs: #f5a623;
-  --fat: #22c3a6;
-  --success: #16c098;
-  --warn: #f2603c;
+  --protein: #8b5cf6;
+  --carbs: #f59e0b;
+  --fat: #06b6d4;
 
-  --radius: 28rpx;
-  --radius-sm: 18rpx;
-  --shadow: 0 12rpx 36rpx rgba(24, 39, 75, 0.06);
-  --shadow-lg: 0 20rpx 60rpx rgba(24, 39, 75, 0.13);
+  --radius: 30rpx;
+  --shadow: 0 12rpx 36rpx rgba(23, 28, 43, 0.06);
+  --shadow-lg: 0 24rpx 64rpx rgba(23, 28, 43, 0.14);
+
+  --grad-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --grad-hero: linear-gradient(142deg, #312e81 0%, #4f46e5 46%, #06b6d4 100%);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   background: var(--bg);
   color: var(--ink);
@@ -48,11 +55,20 @@ page {
   border-radius: var(--radius);
   padding: 30rpx;
   box-shadow: var(--shadow);
-  animation: fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation: fade-up 0.44s var(--ease) both;
 }
 
 .card + .card {
   margin-top: 24rpx;
+}
+
+/* 渐变描边卡片：多一层彩色轮廓，打破纯白单调 */
+.card-glow {
+  position: relative;
+  background: linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(135deg, rgba(99, 102, 241, 0.45), rgba(6, 182, 212, 0.35), rgba(236, 72, 153, 0.35)) border-box;
+  border: 2rpx solid transparent;
+  box-shadow: 0 16rpx 44rpx rgba(79, 70, 229, 0.1);
 }
 
 .card-flat {
@@ -82,7 +98,7 @@ page {
   height: 26rpx;
   border-radius: 3rpx;
   margin-right: 12rpx;
-  background: linear-gradient(180deg, var(--brand-light), var(--brand));
+  background: linear-gradient(180deg, #8b5cf6, #06b6d4);
 }
 
 .muted {
@@ -96,6 +112,14 @@ page {
 .num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
+}
+
+/* 渐变文字 */
+.text-grad {
+  background: linear-gradient(120deg, #6366f1, #8b5cf6 45%, #06b6d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* ------------------------------ 布局 ------------------------------ */
@@ -120,26 +144,26 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 92rpx;
-  border-radius: 46rpx;
+  height: 94rpx;
+  border-radius: 47rpx;
   font-size: 30rpx;
   font-weight: 600;
-  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), opacity 0.18s var(--ease);
 }
 
 .btn:active {
-  transform: scale(0.972);
+  transform: scale(0.965);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--brand-light), var(--brand));
+  background: var(--grad-brand);
   color: #ffffff;
-  box-shadow: 0 12rpx 28rpx rgba(47, 123, 246, 0.28);
+  box-shadow: 0 14rpx 32rpx rgba(99, 102, 241, 0.32);
 }
 
 .btn-plain {
-  background: var(--brand-soft);
-  color: var(--brand);
+  background: linear-gradient(135deg, #eef0ff, #e6f7fb);
+  color: #5b5bd6;
 }
 
 .btn-ghost {
@@ -155,14 +179,34 @@ page {
   padding: 5rpx 16rpx;
   border-radius: 20rpx;
   font-size: 22rpx;
-  background: var(--brand-soft);
-  color: var(--brand);
+  background: #eef0ff;
+  color: #5b5bd6;
+}
+
+.tag-violet {
+  background: rgba(139, 92, 246, 0.12);
+  color: #7c3aed;
+}
+
+.tag-cyan {
+  background: rgba(6, 182, 212, 0.12);
+  color: #0891b2;
+}
+
+.tag-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.tag-coral {
+  background: rgba(244, 63, 94, 0.12);
+  color: #be123c;
 }
 
 /* ------------------------------ 骨架屏 ------------------------------ */
 .sk {
   border-radius: 12rpx;
-  background: linear-gradient(90deg, #eef1f6 25%, #f8fafd 37%, #eef1f6 63%);
+  background: linear-gradient(90deg, #eef1f7 25%, #f9fafd 37%, #eef1f7 63%);
   background-size: 400% 100%;
   animation: shimmer 1.3s ease infinite;
 }
@@ -179,8 +223,8 @@ page {
 }
 
 .sk-ring {
-  width: 220rpx;
-  height: 220rpx;
+  width: 214rpx;
+  height: 214rpx;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -199,7 +243,7 @@ page {
   width: 108rpx;
   height: 108rpx;
   border-radius: 50%;
-  border: 3rpx dashed #dde3ee;
+  border: 3rpx dashed #dfe4ee;
   margin-bottom: 22rpx;
   position: relative;
 }
@@ -212,7 +256,7 @@ page {
   width: 40rpx;
   height: 3rpx;
   border-radius: 2rpx;
-  background: #dde3ee;
+  background: #dfe4ee;
   transform: translate(-50%, -50%);
 }
 
@@ -220,7 +264,7 @@ page {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(22rpx);
+    transform: translateY(24rpx);
   }
   to {
     opacity: 1;
@@ -236,11 +280,33 @@ page {
 @keyframes pop-in {
   0% {
     opacity: 0;
-    transform: translateY(16rpx) scale(0.96);
+    transform: translateY(18rpx) scale(0.96);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(40rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(-40rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -252,6 +318,15 @@ page {
 @keyframes breathe {
   0%, 100% { opacity: 0.55; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-18rpx, 14rpx) scale(1.12); }
+}
+
+.float-slow {
+  animation: drift 7s ease-in-out infinite;
 }
 
 .delay-1 { animation-delay: 0.06s; }

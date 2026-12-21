@@ -1,7 +1,28 @@
 const api = require('../../utils/api')
 
 const MEAL_NAMES = { 1: '早餐', 2: '午餐', 3: '晚餐', 4: '加餐' }
-const MEAL_COLORS = { 1: '#f5a623', 2: '#4d8dff', 3: '#8b7cf6', 4: '#22c3a6' }
+const MEAL_COLORS = { 1: '#f59e0b', 2: '#4f6bff', 3: '#8b5cf6', 4: '#10b981' }
+
+function pad(n) {
+  return n < 10 ? '0' + n : '' + n
+}
+
+function fmt(date) {
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+}
+
+/** 日期标签：今天 / 昨天 / 12月19日 */
+function dateLabelOf(date) {
+  const today = new Date()
+  if (fmt(date) === fmt(today)) {
+    return '今天'
+  }
+  const yest = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)
+  if (fmt(date) === fmt(yest)) {
+    return '昨天'
+  }
+  return (date.getMonth() + 1) + '月' + date.getDate() + '日'
+}
 
 function num(value) {
   const n = Number(value)
@@ -11,7 +32,10 @@ function num(value) {
 Page({
   data: {
     loading: true,
+    currentDate: '',
     dateLabel: '',
+    isToday: true,
+    slideClass: '',
     board: { targetKcal: 0, intakeKcal: 0, remainKcal: 0, logCount: 0 },
     intakeText: '0',
     targetText: '0',
@@ -25,6 +49,14 @@ Page({
     sending: false
   },
 
+  onLoad() {
+    const now = new Date()
+    this.setData({
+      currentDate: fmt(now),
+      dateLabel: dateLabelOf(now)
+    })
+  },
+
   onShow() {
     this.reload()
   },
@@ -33,22 +65,19 @@ Page({
     this.reload().then(() => wx.stopPullDownRefresh())
   },
 
-  reload() {
-    const date = api.today()
-    const now = new Date()
-    this.setData({ dateLabel: now.getMonth() + 1 + '月' + now.getDate() + '日' })
-
-    return Promise.all([api.board(date), api.logs(date)])
+  reload(date) {
+    const target = date || this.data.currentDate || api.today()
+    return Promise.all([api.board(target), api.logs(target)])
       .then(([board, logs]) => {
-        const target = num(board.targetKcal)
+        const targetKcal = num(board.targetKcal)
         const intake = num(board.intakeKcal)
-        const over = target > 0 && intake > target
+        const over = targetKcal > 0 && intake > targetKcal
         const remain = num(board.remainKcal)
 
         const macros = [
-          { name: '蛋白质', intake: num(board.proteinIntake), target: num(board.proteinTarget), color: '#4d8dff' },
-          { name: '碳水', intake: num(board.carbsIntake), target: num(board.carbsTarget), color: '#f5a623' },
-          { name: '脂肪', intake: num(board.fatIntake), target: num(board.fatTarget), color: '#22c3a6' }
+          { name: '蛋白质', intake: num(board.proteinIntake), target: num(board.proteinTarget), color: '#8b5cf6' },
+          { name: '碳水', intake: num(board.carbsIntake), target: num(board.carbsTarget), color: '#f59e0b' },
+          { name: '脂肪', intake: num(board.fatIntake), target: num(board.fatTarget), color: '#06b6d4' }
         ].map(item => ({
           name: item.name,
           color: item.color,
@@ -78,11 +107,11 @@ Page({
             groups,
             over,
             intakeText: '0',
-            targetText: String(target),
+            targetText: String(Math.round(targetKcal)),
             remainText: '0'
           },
           () => {
-            this.drawRing(target > 0 ? Math.min(intake / target, 1) : 0, over)
+            this.drawRing(targetKcal > 0 ? Math.min(intake / targetKcal, 1) : 0, over)
             this.countNumbers(Math.round(intake), Math.abs(Math.round(remain)))
           }
         )
@@ -93,7 +122,58 @@ Page({
       })
   },
 
-  /** 数字滚动：从 0 缓动到目标值，避免数值直接跳变 */
+  /* ---------------------------- 日期切换 ---------------------------- */
+
+  shiftDate(delta) {
+    const parts = (this.data.currentDate || api.today()).split('-')
+    const cur = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+    cur.setDate(cur.getDate() + delta)
+    const next = fmt(cur)
+    if (next > api.today()) {
+      if (wx.vibrateShort) {
+        wx.vibrateShort({ type: 'light' })
+      }
+      return
+    }
+    if (wx.vibrateShort) {
+      wx.vibrateShort({ type: 'light' })
+    }
+    this.setData({
+      currentDate: next,
+      dateLabel: dateLabelOf(cur),
+      isToday: next === api.today(),
+      slideClass: delta > 0 ? 'slide-next' : 'slide-prev'
+    }, () => this.reload(next))
+  },
+
+  prevDay() {
+    this.shiftDate(-1)
+  },
+
+  nextDay() {
+    this.shiftDate(1)
+  },
+
+  onTouchStart(e) {
+    this._touchX = e.touches && e.touches.length ? e.touches[0].clientX : null
+  },
+
+  onTouchEnd(e) {
+    if (this._touchX === null || this._touchX === undefined) {
+      return
+    }
+    const endX = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : this._touchX
+    const dx = endX - this._touchX
+    this._touchX = null
+    if (Math.abs(dx) < 60) {
+      return
+    }
+    // 右滑看更早的日期，左滑回今天
+    this.shiftDate(dx > 0 ? -1 : 1)
+  },
+
+  /* ---------------------------- 数值动画 ---------------------------- */
+
   countNumbers(intake, remain) {
     if (this._countTimer) {
       clearInterval(this._countTimer)
@@ -122,7 +202,7 @@ Page({
     }
   },
 
-  /** 环形进度用 canvas 2d 画，底部轨道 + 缓动填充 */
+  /** 环形进度：紫→青渐变，超额时转橙→红 */
   drawRing(ratio, over) {
     wx.createSelectorQuery()
       .select('#kcalRing')
@@ -137,8 +217,11 @@ Page({
         const dpr = info.pixelRatio || 2
         const size = res[0].width
 
-        canvas.width = size * dpr
-        canvas.height = size * dpr
+        const targetSize = Math.round(size * dpr)
+        if (canvas.width !== targetSize) {
+          canvas.width = targetSize
+          canvas.height = targetSize
+        }
         ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.scale(dpr, dpr)
 
@@ -146,15 +229,14 @@ Page({
         const radius = center - 11
         const lineWidth = 13
 
-        let gradient = null
+        const gradient = ctx.createLinearGradient(0, 0, size, size)
         if (over) {
-          gradient = ctx.createLinearGradient(0, 0, size, size)
-          gradient.addColorStop(0, '#ffd166')
-          gradient.addColorStop(1, '#f2603c')
+          gradient.addColorStop(0, '#fbbf24')
+          gradient.addColorStop(1, '#f43f5e')
         } else {
-          gradient = ctx.createLinearGradient(0, 0, size, size)
-          gradient.addColorStop(0, '#8fe3ff')
-          gradient.addColorStop(1, '#ffffff')
+          gradient.addColorStop(0, '#a78bfa')
+          gradient.addColorStop(0.55, '#60a5fa')
+          gradient.addColorStop(1, '#22d3ee')
         }
 
         const paint = value => {
@@ -164,7 +246,7 @@ Page({
 
           ctx.beginPath()
           ctx.arc(center, center, radius, 0, Math.PI * 2)
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)'
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)'
           ctx.stroke()
 
           if (value > 0.001) {
@@ -176,15 +258,14 @@ Page({
           }
         }
 
-        const duration = 720
+        const duration = 760
         let begin = 0
         const step = ts => {
           if (!begin) {
             begin = ts
           }
           const t = Math.min((ts - begin) / duration, 1)
-          const ease = 1 - Math.pow(1 - t, 3)
-          paint(ratio * ease)
+          paint(ratio * (1 - Math.pow(1 - t, 3)))
           if (t < 1) {
             canvas.requestAnimationFrame(step)
           }
@@ -192,6 +273,8 @@ Page({
         canvas.requestAnimationFrame(step)
       })
   },
+
+  /* ---------------------------- 交互 ---------------------------- */
 
   onAgentInput(e) {
     this.setData({ agentInput: e.detail.value })
@@ -209,6 +292,9 @@ Page({
     this.setData({ sending: true })
     api.agentChat(message)
       .then(vo => {
+        if (wx.vibrateShort) {
+          wx.vibrateShort({ type: 'medium' })
+        }
         this.setData({
           agentInput: '',
           agentReply: vo.reply,
