@@ -2,6 +2,7 @@ const api = require('../../utils/api')
 
 const MEAL_NAMES = { 1: '早餐', 2: '午餐', 3: '晚餐', 4: '加餐' }
 const MEAL_COLORS = { 1: '#f59e0b', 2: '#4f6bff', 3: '#8b5cf6', 4: '#10b981' }
+const WEEK_LABELS = ['日', '一', '二', '三', '四', '五', '六']
 
 function pad(n) {
   return n < 10 ? '0' + n : '' + n
@@ -36,7 +37,6 @@ Page({
     dateLabel: '',
     maxDate: '',
     isToday: true,
-    slideClass: '',
     board: { targetKcal: 0, intakeKcal: 0, remainKcal: 0, logCount: 0 },
     intakeText: '0',
     targetText: '0',
@@ -44,6 +44,9 @@ Page({
     over: false,
     macros: [],
     groups: [],
+    weekBars: [],
+    weekAvg: 0,
+    weekDays: 0,
     agentInput: '',
     agentReply: '',
     unmatchedTip: '',
@@ -61,6 +64,7 @@ Page({
 
   onShow() {
     this.reload()
+    this.loadWeek()
   },
 
   onPullDownRefresh() {
@@ -124,11 +128,47 @@ Page({
       })
   },
 
+  /** 最近 7 天（含今天）：并发拉每日汇总，画成柱状条 */
+  loadWeek() {
+    const today = new Date()
+    const todayStr = fmt(today)
+    const days = []
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i)
+      days.push({
+        date: fmt(d),
+        label: WEEK_LABELS[d.getDay()]
+      })
+    }
+
+    return Promise.all(days.map(day => api.board(day.date).catch(() => null)))
+      .then(list => {
+        const bars = days.map((day, index) => {
+          const board = list[index]
+          const intake = board ? num(board.intakeKcal) : 0
+          const target = board ? num(board.targetKcal) : 0
+          const ratio = target > 0 ? Math.min(intake / target, 1) : 0
+          return {
+            date: day.date,
+            label: day.label,
+            isToday: day.date === todayStr,
+            intake: Math.round(intake),
+            over: target > 0 && intake > target,
+            empty: intake <= 0,
+            height: intake <= 0 ? 6 : Math.max(Math.round(ratio * 100), 10)
+          }
+        })
+        const active = bars.filter(bar => bar.intake > 0)
+        const avg = active.length
+          ? Math.round(active.reduce((sum, bar) => sum + bar.intake, 0) / active.length)
+          : 0
+        this.setData({ weekBars: bars, weekAvg: avg, weekDays: active.length })
+      })
+  },
+
   /* ---------------------------- 日期切换 ---------------------------- */
 
-  /** 日期选择器直接跳到任意一天，省去一天天滑动 */
-  onDatePick(e) {
-    const value = e.detail.value
+  selectDate(value) {
     if (!value || value === this.data.currentDate) {
       return
     }
@@ -137,8 +177,19 @@ Page({
     this.setData({
       currentDate: value,
       dateLabel: dateLabelOf(picked),
-      isToday: value === api.today()
+      isToday: value === api.today(),
+      maxDate: api.today()
     }, () => this.reload(value))
+  },
+
+  /** 日期选择器直接跳到任意一天，省去一天天滑动 */
+  onDatePick(e) {
+    this.selectDate(e.detail.value)
+  },
+
+  /** 点击周视图的柱子跳到对应日期 */
+  goDate(e) {
+    this.selectDate(e.currentTarget.dataset.date)
   },
 
   shiftDate(delta) {
@@ -152,8 +203,7 @@ Page({
     this.setData({
       currentDate: next,
       dateLabel: dateLabelOf(cur),
-      isToday: next === api.today(),
-      slideClass: delta > 0 ? 'slide-next' : 'slide-prev'
+      isToday: next === api.today()
     }, () => this.reload(next))
   },
 
@@ -321,7 +371,10 @@ Page({
           patch.maxDate = date
           wx.showToast({ title: '已记录到今天', icon: 'none' })
         }
-        this.setData(patch, () => this.reload(date))
+        this.setData(patch, () => {
+          this.reload(date)
+          this.loadWeek()
+        })
       })
       .catch(err => wx.showToast({ title: err.message || '助手暂时不可用', icon: 'none' }))
       .then(() => this.setData({ sending: false }))

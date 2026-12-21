@@ -136,6 +136,32 @@
       <text>{{isToday ? '今天还没有记录，试试上面的一句话输入' : '这天没有记录'}}</text>
     </view>
 
+    <!-- ============ 最近 7 天 ============ -->
+    <view class="card delay-4" wx:if="{{weekBars.length}}">
+      <view class="between week-head">
+        <text class="section-title">最近 7 天</text>
+        <text class="small muted num" wx:if="{{weekDays}}">周均 {{weekAvg}} kcal · {{weekDays}} 天有记录</text>
+      </view>
+      <view class="week-chart">
+        <view
+          class="week-col"
+          wx:for="{{weekBars}}"
+          wx:key="date"
+          data-date="{{item.date}}"
+          bindtap="goDate"
+          hover-class="week-col-hover"
+        >
+          <view class="week-bar-wrap">
+            <view
+              class="week-bar {{item.isToday ? 'today' : ''}} {{item.over ? 'over' : ''}} {{item.empty ? 'empty' : ''}}"
+              style="height: {{item.height}}%;"
+            ></view>
+          </view>
+          <text class="week-label {{item.isToday ? 'on' : ''}}">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
   </block>
 
 </view>
