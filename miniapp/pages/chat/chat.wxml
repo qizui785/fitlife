@@ -1,12 +1,18 @@
 <view class="chat-page">
 
   <view class="chat-head between">
-    <text class="small muted">多轮对话有记忆，可连续追问</text>
-    <text class="reset" bindtap="resetMemory">清空记忆</text>
+    <view class="head-left">
+      <view class="head-avatar">AI</view>
+      <view class="head-info">
+        <view class="head-title">FitLife 助手</view>
+        <view class="head-sub">多轮记忆 · 可连续追问</view>
+      </view>
+    </view>
+    <view class="reset" bindtap="resetMemory" hover-class="reset-hover">清空</view>
   </view>
 
-  <scroll-view class="msg-scroll" scroll-y scroll-into-view="{{scrollTo}}" scroll-with-animation>
-    <view class="msg" wx:for="{{messages}}" wx:key="id">
+  <scroll-view class="msg-scroll" scroll-y scroll-top="{{scrollTop}}" scroll-with-animation>
+    <view class="msg" wx:for="{{messages}}" wx:key="id" style="animation-delay: {{index * 26}}ms">
       <view class="bubble {{item.role}}">
         <text class="bubble-text">{{item.text}}</text>
 
@@ -18,7 +24,7 @@
         <view class="logged" wx:if="{{item.logged.length}}">
           <view class="logged-item" wx:for="{{item.logged}}" wx:key="id" wx:for-item="log">
             <text class="small">{{log.foodName}} {{log.amountG}}g</text>
-            <text class="small muted">{{log.kcal}} kcal</text>
+            <text class="small muted num">{{log.kcal}} kcal</text>
           </view>
         </view>
 
@@ -34,23 +40,40 @@
                 data-id="{{food.id}}"
                 data-name="{{food.name}}"
                 bindtap="pickCandidate"
+                hover-class="candidate-hover"
               >{{food.name}}</text>
             </view>
           </view>
         </view>
       </view>
     </view>
+
+    <view class="msg" wx:if="{{sending}}">
+      <view class="bubble agent typing-bubble">
+        <view class="typing-dots">
+          <view class="t-dot"></view>
+          <view class="t-dot"></view>
+          <view class="t-dot"></view>
+        </view>
+      </view>
+    </view>
+
     <view id="msg-bottom" class="scroll-bottom"></view>
   </scroll-view>
 
   <view class="quick" wx:if="{{showQuick}}">
-    <text
+    <view class="quick-title">试试这样问</view>
+    <view
       class="quick-item"
       wx:for="{{quickPrompts}}"
       wx:key="*this"
       data-text="{{item}}"
       bindtap="useQuick"
-    >{{item}}</text>
+      hover-class="quick-hover"
+    >
+      <text class="quick-text">{{item}}</text>
+      <text class="quick-arrow">›</text>
+    </view>
   </view>
 
   <view class="input-bar">
@@ -63,7 +86,7 @@
       bindinput="onInput"
       bindconfirm="send"
     />
-    <view class="send-btn {{sending ? 'disabled' : ''}}" bindtap="send">{{sending ? '思考中' : '发送'}}</view>
+    <view class="send-btn {{sending ? 'disabled' : ''}}" bindtap="send" hover-class="send-hover">{{sending ? '思考中' : '发送'}}</view>
   </view>
 
 </view>

@@ -30,7 +30,7 @@ Page({
     messages: [],
     input: '',
     sending: false,
-    scrollTo: '',
+    scrollTop: 0,
     showQuick: true,
     quickPrompts: [
       '午饭吃了米饭和鸡胸肉 150g',
@@ -88,8 +88,10 @@ Page({
       .then(() => this.setData({ sending: false }))
   },
 
+  /** scroll-top 每次递增，保证连续发送时也能滚到底部 */
   scrollToBottom() {
-    this.setData({ scrollTo: 'msg-bottom' })
+    this._scrollSeq = (this._scrollSeq || 0) + 1
+    this.setData({ scrollTop: 100000 + this._scrollSeq })
   },
 
   /** 未匹配食物点一下，弹窗输入克数后按当前时段就近的餐次入库 */

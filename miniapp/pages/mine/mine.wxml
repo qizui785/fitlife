@@ -1,19 +1,22 @@
 <view class="page">
 
-  <view class="card profile-head">
+  <!-- ============ 个人信息 Hero ============ -->
+  <view class="profile-hero">
+    <view class="ph-deco"></view>
     <view class="avatar">{{avatarText}}</view>
     <view class="profile-main">
       <view class="nickname">{{form.nickname || '未命名用户'}}</view>
-      <view class="small muted">{{subTitle}}</view>
+      <view class="profile-sub">{{subTitle}}</view>
     </view>
   </view>
 
+  <!-- ============ 档案 ============ -->
   <view class="card">
     <view class="section-title">档案</view>
 
     <view class="form-row">
       <text class="form-label">昵称</text>
-      <input class="form-input" value="{{form.nickname}}" bindinput="onNicknameInput" placeholder="给自己起个名字" />
+      <input class="form-input" value="{{form.nickname}}" bindinput="onNicknameInput" placeholder="给自己起个名字" placeholder-class="form-ph" />
     </view>
 
     <view class="form-row">
@@ -25,12 +28,12 @@
 
     <view class="form-row">
       <text class="form-label">出生年份</text>
-      <input class="form-input" type="number" value="{{form.birthYear}}" bindinput="onBirthYearInput" placeholder="2000" />
+      <input class="form-input num" type="number" value="{{form.birthYear}}" bindinput="onBirthYearInput" placeholder="2000" placeholder-class="form-ph" />
     </view>
 
     <view class="form-row">
       <text class="form-label">身高</text>
-      <input class="form-input" type="digit" value="{{form.heightCm}}" bindinput="onHeightInput" placeholder="170" />
+      <input class="form-input num" type="digit" value="{{form.heightCm}}" bindinput="onHeightInput" placeholder="170" placeholder-class="form-ph" />
       <text class="form-unit">cm</text>
     </view>
 
@@ -50,54 +53,56 @@
 
     <view class="form-row">
       <text class="form-label">目标体重</text>
-      <input class="form-input" type="digit" value="{{form.targetWeightKg}}" bindinput="onTargetWeightInput" placeholder="选填" />
+      <input class="form-input num" type="digit" value="{{form.targetWeightKg}}" bindinput="onTargetWeightInput" placeholder="选填" placeholder-class="form-ph" />
       <text class="form-unit">kg</text>
     </view>
 
-    <view class="btn btn-primary save-btn" bindtap="saveProfile">{{saving ? '保存中…' : '保存档案并重算目标'}}</view>
+    <view class="btn btn-primary save-btn" bindtap="saveProfile" hover-class="btn-hover">{{saving ? '保存中…' : '保存档案并重算目标'}}</view>
   </view>
 
-  <view class="card">
-    <view class="between">
+  <!-- ============ 每日目标 ============ -->
+  <view class="card delay-1">
+    <view class="between target-head">
       <text class="section-title">每日目标</text>
-      <text class="small muted" wx:if="{{target}}">BMR {{target.bmr}} / TDEE {{target.tdee}}</text>
+      <text class="small muted num" wx:if="{{target}}">BMR {{target.bmr}} · TDEE {{target.tdee}}</text>
     </view>
     <view class="target-grid" wx:if="{{target}}">
       <view class="target-item">
-        <text class="target-num">{{target.kcal}}</text>
+        <text class="target-num num">{{target.kcal}}</text>
         <text class="target-label">热量 kcal</text>
       </view>
       <view class="target-item">
-        <text class="target-num">{{target.proteinG}}</text>
+        <text class="target-num num">{{target.proteinG}}</text>
         <text class="target-label">蛋白质 g</text>
       </view>
       <view class="target-item">
-        <text class="target-num">{{target.carbsG}}</text>
+        <text class="target-num num">{{target.carbsG}}</text>
         <text class="target-label">碳水 g</text>
       </view>
       <view class="target-item">
-        <text class="target-num">{{target.fatG}}</text>
+        <text class="target-num num">{{target.fatG}}</text>
         <text class="target-label">脂肪 g</text>
       </view>
     </view>
-    <view class="btn btn-plain recalc-btn" bindtap="recalcTarget">按当前档案重算</view>
+    <view class="btn btn-plain recalc-btn" bindtap="recalcTarget" hover-class="btn-hover">按当前档案重算</view>
   </view>
 
-  <view class="card">
-    <view class="action-row" bindtap="clearMemory">
-      <text>清空助手对话记忆</text>
-      <text class="muted small">›</text>
+  <!-- ============ 设置 ============ -->
+  <view class="card delay-2">
+    <view class="action-row" bindtap="clearMemory" hover-class="action-hover">
+      <text class="action-text">清空助手对话记忆</text>
+      <text class="action-arrow">›</text>
     </view>
-    <view class="action-row" bindtap="relogin">
-      <text>重新登录（换取新 token）</text>
-      <text class="muted small">›</text>
+    <view class="action-row" bindtap="relogin" hover-class="action-hover">
+      <text class="action-text">重新登录（换取新 token）</text>
+      <text class="action-arrow">›</text>
     </view>
     <view class="action-row">
-      <text>后端地址</text>
-      <text class="muted small">{{baseUrl}}</text>
+      <text class="action-text">后端地址</text>
+      <text class="action-value">{{baseUrl}}</text>
     </view>
   </view>
 
-  <view class="footer muted small">FitLife · 健身饮食管理</view>
+  <view class="footer">FitLife · 健身饮食管理</view>
 
 </view>

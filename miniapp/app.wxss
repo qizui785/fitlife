@@ -1,6 +1,36 @@
+/* ============================================================
+   FitLife 设计系统
+   统一变量 / 卡片 / 按钮 / 骨架屏 / 动效 / 空状态
+   ============================================================ */
+
 page {
-  background: #f4f6fa;
-  color: #1f2430;
+  --brand: #2f7bf6;
+  --brand-light: #5b9bff;
+  --brand-deep: #1e3a8a;
+  --brand-soft: #eef3fd;
+
+  --ink: #1f2430;
+  --ink-2: #5b6270;
+  --ink-3: #8a8f98;
+  --ink-4: #b0b6c0;
+
+  --line: #eef1f6;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+
+  --protein: #4d8dff;
+  --carbs: #f5a623;
+  --fat: #22c3a6;
+  --success: #16c098;
+  --warn: #f2603c;
+
+  --radius: 28rpx;
+  --radius-sm: 18rpx;
+  --shadow: 0 12rpx 36rpx rgba(24, 39, 75, 0.06);
+  --shadow-lg: 0 20rpx 60rpx rgba(24, 39, 75, 0.13);
+
+  background: var(--bg);
+  color: var(--ink);
   font-size: 28rpx;
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -8,21 +38,67 @@ page {
 
 .page {
   min-height: 100vh;
-  padding: 24rpx 28rpx 60rpx;
+  padding: 24rpx 28rpx 64rpx;
   box-sizing: border-box;
 }
 
+/* ------------------------------ 卡片 ------------------------------ */
 .card {
-  background: #ffffff;
-  border-radius: 24rpx;
-  padding: 28rpx;
-  box-shadow: 0 8rpx 24rpx rgba(24, 39, 75, 0.06);
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 30rpx;
+  box-shadow: var(--shadow);
+  animation: fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .card + .card {
   margin-top: 24rpx;
 }
 
+.card-flat {
+  box-shadow: none;
+  border: 1rpx solid var(--line);
+}
+
+/* ------------------------------ 文本 ------------------------------ */
+.title {
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
+}
+
+.section-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.section-title::before {
+  content: "";
+  width: 6rpx;
+  height: 26rpx;
+  border-radius: 3rpx;
+  margin-right: 12rpx;
+  background: linear-gradient(180deg, var(--brand-light), var(--brand));
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.small {
+  font-size: 24rpx;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* ------------------------------ 布局 ------------------------------ */
 .row {
   display: flex;
   align-items: center;
@@ -34,67 +110,151 @@ page {
   justify-content: space-between;
 }
 
-.muted {
-  color: #8a8f98;
+.flex-1 {
+  flex: 1;
+  min-width: 0;
 }
 
-.small {
-  font-size: 24rpx;
-}
-
-.title {
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
-.section-title {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: #5b6270;
-  margin-bottom: 16rpx;
-}
-
+/* ------------------------------ 按钮 ------------------------------ */
 .btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 88rpx;
-  border-radius: 44rpx;
+  height: 92rpx;
+  border-radius: 46rpx;
   font-size: 30rpx;
   font-weight: 600;
+  transition: transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.btn:active {
+  transform: scale(0.972);
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #5b9bff, #2f7bf6);
+  background: linear-gradient(135deg, var(--brand-light), var(--brand));
   color: #ffffff;
-}
-
-.btn-primary:active {
-  opacity: 0.85;
+  box-shadow: 0 12rpx 28rpx rgba(47, 123, 246, 0.28);
 }
 
 .btn-plain {
-  background: #eef3fd;
-  color: #2f7bf6;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
-.btn-plain:active {
-  opacity: 0.8;
+.btn-ghost {
+  background: #ffffff;
+  color: var(--ink-2);
+  border: 1rpx solid var(--line);
 }
 
+/* ------------------------------ 标签 ------------------------------ */
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 4rpx 16rpx;
+  padding: 5rpx 16rpx;
   border-radius: 20rpx;
   font-size: 22rpx;
-  background: #eef3fd;
-  color: #2f7bf6;
+  background: var(--brand-soft);
+  color: var(--brand);
 }
 
+/* ------------------------------ 骨架屏 ------------------------------ */
+.sk {
+  border-radius: 12rpx;
+  background: linear-gradient(90deg, #eef1f6 25%, #f8fafd 37%, #eef1f6 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.3s ease infinite;
+}
+
+.sk-line {
+  height: 26rpx;
+  margin-bottom: 18rpx;
+}
+
+.sk-title {
+  height: 40rpx;
+  width: 46%;
+  margin-bottom: 26rpx;
+}
+
+.sk-ring {
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ------------------------------ 空状态 ------------------------------ */
 .empty {
-  padding: 60rpx 0;
-  text-align: center;
-  color: #a6abb5;
+  padding: 64rpx 0 56rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink-4);
   font-size: 26rpx;
 }
+
+.empty-mark {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  border: 3rpx dashed #dde3ee;
+  margin-bottom: 22rpx;
+  position: relative;
+}
+
+.empty-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40rpx;
+  height: 3rpx;
+  border-radius: 2rpx;
+  background: #dde3ee;
+  transform: translate(-50%, -50%);
+}
+
+/* ------------------------------ 动效 ------------------------------ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16rpx) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+.delay-1 { animation-delay: 0.06s; }
+.delay-2 { animation-delay: 0.12s; }
+.delay-3 { animation-delay: 0.18s; }
+.delay-4 { animation-delay: 0.24s; }

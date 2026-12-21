@@ -1,31 +1,96 @@
-.head {
-  margin-bottom: 24rpx;
+/* ============================== Hero 概览 ============================== */
+.hero {
+  position: relative;
+  border-radius: 36rpx;
+  padding: 34rpx 32rpx 38rpx;
+  background: linear-gradient(140deg, #1e3a8a 0%, #2f6ae0 58%, #2f7bf6 100%);
+  box-shadow: 0 22rpx 54rpx rgba(30, 58, 138, 0.28);
+  overflow: hidden;
+  animation: fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
-.ring-card {
+.hero-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.deco-a {
+  width: 300rpx;
+  height: 300rpx;
+  right: -110rpx;
+  top: -130rpx;
+  background: radial-gradient(circle, rgba(120, 190, 255, 0.5) 0%, rgba(120, 190, 255, 0) 70%);
+}
+
+.deco-b {
+  width: 220rpx;
+  height: 220rpx;
+  left: -80rpx;
+  bottom: -110rpx;
+  background: radial-gradient(circle, rgba(80, 220, 200, 0.34) 0%, rgba(80, 220, 200, 0) 70%);
+}
+
+.hero-top {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 30rpx;
+}
+
+.hero-greet {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.8rpx;
+}
+
+.hero-date {
+  font-size: 23rpx;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 8rpx;
+}
+
+.hero-chip {
+  flex-shrink: 0;
+  padding: 12rpx 26rpx;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.hero-chip-hover {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.hero-main {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  padding: 36rpx 28rpx;
 }
 
 .ring-box {
   position: relative;
-  width: 220rpx;
-  height: 220rpx;
+  width: 214rpx;
+  height: 214rpx;
   flex-shrink: 0;
 }
 
 .ring-canvas {
-  width: 220rpx;
-  height: 220rpx;
+  width: 214rpx;
+  height: 214rpx;
 }
 
 .ring-center {
   position: absolute;
   left: 0;
   top: 0;
-  width: 220rpx;
-  height: 220rpx;
+  width: 214rpx;
+  height: 214rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -33,55 +98,72 @@
 }
 
 .ring-value {
-  font-size: 44rpx;
+  font-size: 48rpx;
   font-weight: 700;
-  line-height: 1.1;
+  color: #ffffff;
+  line-height: 1.05;
+  letter-spacing: -1rpx;
 }
 
 .ring-label {
   font-size: 20rpx;
-  color: #8a8f98;
+  color: rgba(255, 255, 255, 0.66);
+  margin-top: 8rpx;
+}
+
+.hero-meta {
+  flex: 1;
+  padding-left: 34rpx;
+  min-width: 0;
+}
+
+.hero-meta-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-meta-item + .hero-meta-item {
+  margin-top: 26rpx;
+  padding-top: 26rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+}
+
+.hero-meta-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.hero-meta-num.warn {
+  color: #ffcf6b;
+}
+
+.hero-meta-label {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.66);
   margin-top: 6rpx;
 }
 
-.ring-meta {
-  flex: 1;
-  padding-left: 36rpx;
-  display: flex;
-  flex-direction: column;
-}
-
-.meta-item {
-  display: flex;
-  flex-direction: column;
-  padding: 12rpx 0;
-}
-
-.meta-item + .meta-item {
-  border-top: 1rpx solid #f0f2f6;
-}
-
-.meta-num {
-  font-size: 38rpx;
-  font-weight: 600;
-}
-
-.meta-num.warn {
-  color: #f2603c;
-}
-
-.meta-label {
-  font-size: 22rpx;
-  color: #8a8f98;
-  margin-top: 4rpx;
-}
-
+/* ============================== 三大营养素 ============================== */
 .macro + .macro {
-  margin-top: 26rpx;
+  margin-top: 28rpx;
 }
 
 .macro-head {
-  margin-bottom: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.macro-name-box {
+  display: flex;
+  align-items: center;
+}
+
+.macro-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 12rpx;
 }
 
 .macro-name {
@@ -90,15 +172,44 @@
 }
 
 .bar {
-  height: 14rpx;
-  border-radius: 7rpx;
+  height: 16rpx;
+  border-radius: 8rpx;
   background: #eef1f6;
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 7rpx;
+  border-radius: 8rpx;
+  transition: width 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ============================== AI 记录 ============================== */
+.ai-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.ai-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 14rpx;
+  background: linear-gradient(135deg, #5b9bff, #2f7bf6);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 700;
+  margin-right: 12rpx;
+  letter-spacing: 0.5rpx;
+}
+
+.ai-title {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 
 .agent-row {
@@ -108,23 +219,23 @@
 
 .agent-input {
   flex: 1;
-  height: 80rpx;
-  padding: 0 24rpx;
+  height: 84rpx;
+  padding: 0 26rpx;
   background: #f5f7fb;
-  border-radius: 40rpx;
+  border-radius: 42rpx;
   font-size: 27rpx;
 }
 
 .agent-placeholder {
-  color: #b0b6c0;
+  color: var(--ink-4);
   font-size: 26rpx;
 }
 
 .agent-send {
   margin-left: 16rpx;
   width: 140rpx;
-  height: 80rpx;
-  border-radius: 40rpx;
+  height: 84rpx;
+  border-radius: 42rpx;
   background: linear-gradient(135deg, #5b9bff, #2f7bf6);
   color: #fff;
   font-size: 27rpx;
@@ -132,36 +243,56 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 10rpx 24rpx rgba(47, 123, 246, 0.26);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.agent-send-hover {
+  transform: scale(0.94);
 }
 
 .agent-send.disabled {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .agent-reply {
-  margin-top: 20rpx;
-  padding: 20rpx;
-  background: #f5f8ff;
-  border-radius: 16rpx;
+  margin-top: 22rpx;
+  padding: 22rpx 24rpx;
+  background: linear-gradient(180deg, #f5f8ff, #eef3fd);
+  border-radius: 18rpx;
   font-size: 26rpx;
-  line-height: 1.6;
+  line-height: 1.62;
   color: #2b3240;
+  animation: pop-in 0.3s ease both;
 }
 
 .unmatched-tip {
-  margin-top: 16rpx;
+  margin-top: 18rpx;
   font-size: 24rpx;
   color: #e08a1e;
 }
 
+/* ============================== 今日饮食 ============================== */
 .meal + .meal {
-  margin-top: 24rpx;
-  padding-top: 24rpx;
-  border-top: 1rpx solid #f0f2f6;
+  margin-top: 26rpx;
+  padding-top: 26rpx;
+  border-top: 1rpx solid var(--line);
 }
 
 .meal-head {
-  margin-bottom: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.meal-name-box {
+  display: flex;
+  align-items: center;
+}
+
+.meal-bar {
+  width: 6rpx;
+  height: 26rpx;
+  border-radius: 3rpx;
+  margin-right: 12rpx;
 }
 
 .meal-name {
@@ -173,10 +304,34 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8rpx 0;
+  padding: 9rpx 0;
 }
 
 .food-name {
   font-size: 26rpx;
   color: #3b4250;
+}
+
+/* ============================== 骨架屏 ============================== */
+.hero-sk {
+  background: linear-gradient(140deg, #26407f 0%, #2c4f96 100%);
+}
+
+.hero-sk-line,
+.hero-sk-chip,
+.hero-sk-ring {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.24) 37%, rgba(255, 255, 255, 0.12) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.3s ease infinite;
+}
+
+.hero-sk-chip {
+  width: 140rpx;
+  height: 56rpx;
+  border-radius: 28rpx;
+}
+
+.hero-sk-ring {
+  background: rgba(255, 255, 255, 0.1);
+  animation: breathe 1.4s ease infinite;
 }

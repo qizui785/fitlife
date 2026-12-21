@@ -21,23 +21,33 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "今日"
+        "text": "今日",
+        "iconPath": "images/tabbar/today.png",
+        "selectedIconPath": "images/tabbar/today-active.png"
       },
       {
         "pagePath": "pages/chat/chat",
-        "text": "助手"
+        "text": "助手",
+        "iconPath": "images/tabbar/chat.png",
+        "selectedIconPath": "images/tabbar/chat-active.png"
       },
       {
         "pagePath": "pages/record/record",
-        "text": "记录"
+        "text": "记录",
+        "iconPath": "images/tabbar/record.png",
+        "selectedIconPath": "images/tabbar/record-active.png"
       },
       {
         "pagePath": "pages/trend/trend",
-        "text": "体重"
+        "text": "体重",
+        "iconPath": "images/tabbar/trend.png",
+        "selectedIconPath": "images/tabbar/trend-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "images/tabbar/mine.png",
+        "selectedIconPath": "images/tabbar/mine-active.png"
       }
     ]
   },

@@ -32,7 +32,7 @@
 | 缓存 / 记忆 | Redis（redis-stack） |
 | AI | Spring AI 1.0 + DeepSeek |
 | 流式输出 | SSE（Server-Sent Events） |
-| 前端 | 微信小程序原生 + TDesign + ECharts（ec-canvas） |
+| 前端 | 微信小程序原生（WXML / WXSS / JS）+ Canvas 2D 自绘图表 |
 | 部署 | Docker Compose + Nginx + 阿里云 Ubuntu |
 
 ## 🧠 核心设计亮点

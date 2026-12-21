@@ -1,6 +1,7 @@
 const api = require('../../utils/api')
 
 const MEAL_NAMES = { 1: '早餐', 2: '午餐', 3: '晚餐', 4: '加餐' }
+const MEAL_COLORS = { 1: '#f5a623', 2: '#4d8dff', 3: '#8b7cf6', 4: '#22c3a6' }
 
 function num(value) {
   const n = Number(value)
@@ -62,6 +63,7 @@ Page({
             return {
               meal,
               name: MEAL_NAMES[meal],
+              color: MEAL_COLORS[meal],
               items,
               kcal: items.reduce((sum, log) => sum + num(log.kcal), 0).toFixed(0)
             }
@@ -75,11 +77,14 @@ Page({
             macros,
             groups,
             over,
-            intakeText: String(Math.round(intake)),
+            intakeText: '0',
             targetText: String(target),
-            remainText: String(Math.abs(Math.round(remain)))
+            remainText: '0'
           },
-          () => this.drawRing(target > 0 ? Math.min(intake / target, 1) : 0, over)
+          () => {
+            this.drawRing(target > 0 ? Math.min(intake / target, 1) : 0, over)
+            this.countNumbers(Math.round(intake), Math.abs(Math.round(remain)))
+          }
         )
       })
       .catch(err => {
@@ -88,7 +93,36 @@ Page({
       })
   },
 
-  /** 环形进度用 canvas 2d 画，纯 WXSS 做圆环在部分基础库上不好控 */
+  /** 数字滚动：从 0 缓动到目标值，避免数值直接跳变 */
+  countNumbers(intake, remain) {
+    if (this._countTimer) {
+      clearInterval(this._countTimer)
+      this._countTimer = null
+    }
+    let frame = 0
+    const frames = 22
+    this._countTimer = setInterval(() => {
+      frame += 1
+      const ease = 1 - Math.pow(1 - Math.min(frame / frames, 1), 3)
+      this.setData({
+        intakeText: String(Math.round(intake * ease)),
+        remainText: String(Math.round(remain * ease))
+      })
+      if (frame >= frames) {
+        clearInterval(this._countTimer)
+        this._countTimer = null
+      }
+    }, 26)
+  },
+
+  onHide() {
+    if (this._countTimer) {
+      clearInterval(this._countTimer)
+      this._countTimer = null
+    }
+  },
+
+  /** 环形进度用 canvas 2d 画，底部轨道 + 缓动填充 */
   drawRing(ratio, over) {
     wx.createSelectorQuery()
       .select('#kcalRing')
@@ -107,26 +141,55 @@ Page({
         canvas.height = size * dpr
         ctx.setTransform(1, 0, 0, 1, 0, 0)
         ctx.scale(dpr, dpr)
-        ctx.clearRect(0, 0, size, size)
 
         const center = size / 2
-        const radius = center - 10
-        const lineWidth = 12
+        const radius = center - 11
+        const lineWidth = 13
 
-        ctx.lineWidth = lineWidth
-        ctx.lineCap = 'round'
-        ctx.beginPath()
-        ctx.arc(center, center, radius, 0, Math.PI * 2)
-        ctx.strokeStyle = '#eef1f6'
-        ctx.stroke()
-
-        if (ratio > 0) {
-          const start = -Math.PI / 2
-          ctx.beginPath()
-          ctx.arc(center, center, radius, start, start + Math.PI * 2 * ratio)
-          ctx.strokeStyle = over ? '#f2603c' : '#2f7bf6'
-          ctx.stroke()
+        let gradient = null
+        if (over) {
+          gradient = ctx.createLinearGradient(0, 0, size, size)
+          gradient.addColorStop(0, '#ffd166')
+          gradient.addColorStop(1, '#f2603c')
+        } else {
+          gradient = ctx.createLinearGradient(0, 0, size, size)
+          gradient.addColorStop(0, '#8fe3ff')
+          gradient.addColorStop(1, '#ffffff')
         }
+
+        const paint = value => {
+          ctx.clearRect(0, 0, size, size)
+          ctx.lineCap = 'round'
+          ctx.lineWidth = lineWidth
+
+          ctx.beginPath()
+          ctx.arc(center, center, radius, 0, Math.PI * 2)
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)'
+          ctx.stroke()
+
+          if (value > 0.001) {
+            const start = -Math.PI / 2
+            ctx.beginPath()
+            ctx.arc(center, center, radius, start, start + Math.PI * 2 * value)
+            ctx.strokeStyle = gradient
+            ctx.stroke()
+          }
+        }
+
+        const duration = 720
+        let begin = 0
+        const step = ts => {
+          if (!begin) {
+            begin = ts
+          }
+          const t = Math.min((ts - begin) / duration, 1)
+          const ease = 1 - Math.pow(1 - t, 3)
+          paint(ratio * ease)
+          if (t < 1) {
+            canvas.requestAnimationFrame(step)
+          }
+        }
+        canvas.requestAnimationFrame(step)
       })
   },
 
