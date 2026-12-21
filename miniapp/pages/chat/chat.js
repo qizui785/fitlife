@@ -25,12 +25,6 @@ function guessMeal() {
   return 4
 }
 
-function buzz(type) {
-  if (wx.vibrateShort) {
-    wx.vibrateShort({ type: type || 'light' })
-  }
-}
-
 Page({
   data: {
     messages: [],
@@ -68,13 +62,11 @@ Page({
       return
     }
 
-    buzz('light')
     const messages = this.data.messages.concat({ id: nextId(), role: 'user', text })
     this.setData({ messages, input: '', sending: true }, () => this.scrollToBottom())
 
     api.agentChat(text)
       .then(vo => {
-        buzz('medium')
         const id = nextId()
         const reply = {
           id,
@@ -140,7 +132,6 @@ Page({
   /** 未匹配食物点一下，弹窗输入克数后按当前时段就近的餐次入库 */
   pickCandidate(e) {
     const { id, name } = e.currentTarget.dataset
-    buzz('light')
     wx.showModal({
       title: '添加 ' + name,
       editable: true,

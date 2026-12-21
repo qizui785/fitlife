@@ -130,13 +130,7 @@ Page({
     cur.setDate(cur.getDate() + delta)
     const next = fmt(cur)
     if (next > api.today()) {
-      if (wx.vibrateShort) {
-        wx.vibrateShort({ type: 'light' })
-      }
       return
-    }
-    if (wx.vibrateShort) {
-      wx.vibrateShort({ type: 'light' })
     }
     this.setData({
       currentDate: next,
@@ -292,9 +286,6 @@ Page({
     this.setData({ sending: true })
     api.agentChat(message)
       .then(vo => {
-        if (wx.vibrateShort) {
-          wx.vibrateShort({ type: 'medium' })
-        }
         this.setData({
           agentInput: '',
           agentReply: vo.reply,
