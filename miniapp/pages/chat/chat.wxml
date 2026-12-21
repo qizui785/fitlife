@@ -14,11 +14,11 @@
   <scroll-view class="msg-scroll" scroll-y scroll-top="{{scrollTop}}" scroll-with-animation>
     <view class="msg" wx:for="{{messages}}" wx:key="id" style="animation-delay: {{index * 26}}ms">
       <view class="bubble {{item.role}}">
-        <text class="bubble-text">{{item.text}}</text>
+        <view class="bubble-text">{{item.text}}<text class="stream-caret" wx:if="{{item.streaming}}"></text></view>
 
         <view class="source" wx:if="{{item.role === 'agent' && item.intentLabel}}">
           <text class="chip">{{item.intentLabel}}</text>
-          <text class="chip ghost">{{item.source === 'LLM' ? '大模型' : '规则链路'}}</text>
+          <text class="chip ghost" wx:if="{{item.source}}">{{item.source === 'LLM' ? '大模型' : '规则链路'}}</text>
         </view>
 
         <view class="logged" wx:if="{{item.logged.length}}">
@@ -48,7 +48,7 @@
       </view>
     </view>
 
-    <view class="msg" wx:if="{{sending}}">
+    <view class="msg" wx:if="{{typing}}">
       <view class="bubble agent typing-bubble">
         <view class="typing-dots">
           <view class="t-dot"></view>
@@ -86,7 +86,7 @@
       bindinput="onInput"
       bindconfirm="send"
     />
-    <view class="send-btn {{sending ? 'disabled' : ''}}" bindtap="send" hover-class="send-hover">{{sending ? '思考中' : '发送'}}</view>
+    <view class="send-btn {{sending ? 'disabled' : ''}}" bindtap="send" hover-class="send-hover">{{sending ? '生成中' : '发送'}}</view>
   </view>
 
 </view>

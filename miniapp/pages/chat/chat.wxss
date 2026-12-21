@@ -105,6 +105,23 @@
   white-space: pre-wrap;
 }
 
+/* 流式输出时的闪烁光标 */
+.stream-caret {
+  display: inline-block;
+  width: 4rpx;
+  height: 28rpx;
+  border-radius: 2rpx;
+  background: #8b5cf6;
+  margin-left: 4rpx;
+  vertical-align: -4rpx;
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
 .source {
   display: flex;
   align-items: center;

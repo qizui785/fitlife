@@ -303,14 +303,25 @@ Page({
     this.setData({ sending: true })
     api.agentChat(message)
       .then(vo => {
-        this.setData({
+        const patch = {
           agentInput: '',
           agentReply: vo.reply,
           unmatchedTip: vo.unmatched && vo.unmatched.length
             ? '有 ' + vo.unmatched.length + ' 个食物没匹配上'
             : ''
-        })
-        this.reload()
+        }
+        // 记录一律落到今天，当前若停在历史日期则自动跳回，否则看不到刚记的内容
+        let date = this.data.currentDate
+        if (!this.data.isToday) {
+          const now = new Date()
+          date = fmt(now)
+          patch.currentDate = date
+          patch.dateLabel = dateLabelOf(now)
+          patch.isToday = true
+          patch.maxDate = date
+          wx.showToast({ title: '已记录到今天', icon: 'none' })
+        }
+        this.setData(patch, () => this.reload(date))
       })
       .catch(err => wx.showToast({ title: err.message || '助手暂时不可用', icon: 'none' }))
       .then(() => this.setData({ sending: false }))

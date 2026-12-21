@@ -30,6 +30,7 @@ Page({
     messages: [],
     input: '',
     sending: false,
+    typing: false,
     scrollTop: 0,
     showQuick: true,
     quickPrompts: [
@@ -44,7 +45,9 @@ Page({
   },
 
   onUnload() {
-    this.clearTyping()
+    if (this._task && this._task.abort) {
+      this._task.abort()
+    }
   },
 
   onInput(e) {
@@ -62,65 +65,135 @@ Page({
       return
     }
 
-    const messages = this.data.messages.concat({ id: nextId(), role: 'user', text })
-    this.setData({ messages, input: '', sending: true }, () => this.scrollToBottom())
+    const replyId = nextId()
+    const messages = this.data.messages.concat(
+      { id: nextId(), role: 'user', text },
+      {
+        id: replyId,
+        role: 'agent',
+        text: '',
+        intentLabel: '',
+        source: '',
+        logged: [],
+        unmatched: [],
+        streaming: true
+      }
+    )
 
-    api.agentChat(text)
+    this.setData(
+      { messages, input: '', sending: true, typing: true, showQuick: false },
+      () => this.scrollToBottom()
+    )
+
+    this._task = api.agentChatStream(text, {
+      onMeta: meta => {
+        this.updateMsg(replyId, {
+          intentLabel: INTENT_LABELS[meta.intent] || '助手',
+          source: meta.source || ''
+        })
+      },
+      onDelta: chunk => {
+        if (this.data.typing) {
+          this.setData({ typing: false })
+        }
+        this.pushText(replyId, chunk)
+      },
+      onDone: vo => this.finishStream(replyId, vo),
+      onError: err => this.failStream(replyId, text, err)
+    })
+  },
+
+  msgIndex(id) {
+    return this.data.messages.findIndex(m => m.id === id)
+  },
+
+  updateMsg(id, patch) {
+    const index = this.msgIndex(id)
+    if (index < 0) {
+      return
+    }
+    const data = {}
+    Object.keys(patch).forEach(key => {
+      data['messages[' + index + '].' + key] = patch[key]
+    })
+    this.setData(data)
+  },
+
+  /** 流式增量追加，滚动做节流避免每块都触发 setData 抖动 */
+  pushText(id, chunk) {
+    const index = this.msgIndex(id)
+    if (index < 0 || !chunk) {
+      return
+    }
+    this.setData(
+      { ['messages[' + index + '].text']: (this.data.messages[index].text || '') + chunk },
+      () => this.throttledScroll()
+    )
+  },
+
+  throttledScroll() {
+    const now = Date.now()
+    if (this._lastScroll && now - this._lastScroll < 140) {
+      return
+    }
+    this._lastScroll = now
+    this.scrollToBottom()
+  },
+
+  finishStream(id, vo) {
+    const index = this.msgIndex(id)
+    if (index < 0) {
+      this.setData({ sending: false, typing: false })
+      return
+    }
+    const data = { sending: false, typing: false }
+    data['messages[' + index + '].streaming'] = false
+    data['messages[' + index + '].logged'] = (vo && vo.logged) || []
+    data['messages[' + index + '].unmatched'] = (vo && vo.unmatched) || []
+    if (vo && vo.intent) {
+      data['messages[' + index + '].intentLabel'] = INTENT_LABELS[vo.intent] || '助手'
+    }
+    if (vo && vo.source) {
+      data['messages[' + index + '].source'] = vo.source
+    }
+    // done 里带的是完整文本，覆盖一次保证和流式结果一致
+    if (vo && vo.reply) {
+      data['messages[' + index + '].text'] = vo.reply
+    }
+    this.setData(data, () => this.scrollToBottom())
+  },
+
+  /** 流式失败：有内容就保留并标记中断，完全没内容就回退普通接口 */
+  failStream(id, originalText, err) {
+    this.setData({ sending: false, typing: false })
+    const index = this.msgIndex(id)
+    const partial = index >= 0 ? (this.data.messages[index].text || '') : ''
+
+    if (partial) {
+      this.updateMsg(id, { streaming: false })
+      wx.showToast({ title: '生成中断', icon: 'none' })
+      return
+    }
+
+    api.agentChat(originalText)
       .then(vo => {
-        const id = nextId()
-        const reply = {
-          id,
-          role: 'agent',
-          text: '',
+        this.updateMsg(id, {
+          text: vo.reply || '',
           intentLabel: INTENT_LABELS[vo.intent] || '助手',
           source: vo.source,
           logged: vo.logged || [],
-          unmatched: vo.unmatched || []
-        }
-        this.setData(
-          { messages: this.data.messages.concat(reply), sending: false, showQuick: false },
-          () => this.typeText(id, vo.reply || '')
-        )
-      })
-      .catch(err => {
-        const tip = {
-          id: nextId(),
-          role: 'agent',
-          text: '请求失败：' + (err.message || '请检查后端是否启动')
-        }
-        this.setData({ messages: this.data.messages.concat(tip), sending: false }, () => this.scrollToBottom())
-      })
-  },
-
-  /** 回复逐字输出，结尾再滚到底，避免打字过程滚动抖动 */
-  typeText(id, full) {
-    this.clearTyping()
-    if (!full) {
-      this.scrollToBottom()
-      return
-    }
-    let cursor = 0
-    const step = Math.max(1, Math.ceil(full.length / 26))
-    this._typeTimer = setInterval(() => {
-      cursor = Math.min(cursor + step, full.length)
-      const index = this.data.messages.findIndex(m => m.id === id)
-      if (index < 0) {
-        this.clearTyping()
-        return
-      }
-      this.setData({ ['messages[' + index + '].text']: full.slice(0, cursor) })
-      if (cursor >= full.length) {
-        this.clearTyping()
+          unmatched: vo.unmatched || [],
+          streaming: false
+        })
         this.scrollToBottom()
-      }
-    }, 30)
-  },
-
-  clearTyping() {
-    if (this._typeTimer) {
-      clearInterval(this._typeTimer)
-      this._typeTimer = null
-    }
+      })
+      .catch(e => {
+        this.updateMsg(id, {
+          text: '请求失败：' + ((e && e.message) || (err && err.message) || '请检查后端是否启动'),
+          streaming: false
+        })
+        this.scrollToBottom()
+      })
   },
 
   /** scroll-top 每次递增，保证连续发送时也能滚到底部 */
