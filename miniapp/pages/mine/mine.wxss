@@ -211,3 +211,11 @@
   padding: 40rpx 0 20rpx;
   letter-spacing: 1rpx;
 }
+
+.footer-tip {
+  text-align: center;
+  font-size: 21rpx;
+  line-height: 1.6;
+  color: var(--ink-4);
+  padding: 0 50rpx 40rpx;
+}

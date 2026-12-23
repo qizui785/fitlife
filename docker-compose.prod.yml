@@ -69,6 +69,27 @@ services:
     networks:
       - fitlife
 
+  # 正式入口：Caddy 自动申请 Let's Encrypt 证书，对外只暴露 80/443
+  caddy:
+    image: caddy:2-alpine
+    container_name: fitlife-caddy
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?请在 .env 里设置 SITE_DOMAIN，例如 api.example.com}
+      TZ: Asia/Shanghai
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    networks:
+      - fitlife
+
+  # 过渡期保留：8088 仍然可用，等 HTTPS 稳定后再删这一段
   nginx:
     image: nginx:1.27-alpine
     container_name: fitlife-nginx
@@ -87,6 +108,8 @@ services:
 volumes:
   mysql-data:
   redis-data:
+  caddy-data:
+  caddy-config:
 
 networks:
   fitlife:

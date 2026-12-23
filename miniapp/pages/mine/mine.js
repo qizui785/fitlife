@@ -139,5 +139,9 @@ Page({
     api.login()
       .then(() => wx.showToast({ title: '已重新登录' }))
       .catch(err => wx.showToast({ title: err.message || '登录失败', icon: 'none' }))
+  },
+
+  openAbout() {
+    wx.navigateTo({ url: '/pages/about/about' })
   }
 })

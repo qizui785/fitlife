@@ -1,0 +1,87 @@
+<view class="page">
+
+  <view class="doc-hero">
+    <view class="doc-hero-title">隐私政策与免责声明</view>
+    <view class="doc-hero-sub">最后更新：{{updatedAt}}</view>
+  </view>
+
+  <!-- ==================== 隐私政策 ==================== -->
+  <view class="card">
+    <view class="doc-h">隐私政策</view>
+    <view class="doc-p">
+      FitLife（以下简称「本小程序」）重视你的个人信息保护。本政策说明我们收集哪些信息、如何使用与保护这些信息，以及你享有的权利。使用本小程序即表示你已阅读并同意本政策。
+    </view>
+
+    <view class="doc-h2">一、我们收集的信息</view>
+    <view class="doc-li">1. 登录标识：通过微信登录获取的 openid，仅用于识别你的账号并隔离不同用户的数据，不包含你的微信昵称、头像或手机号。</view>
+    <view class="doc-li">2. 身体档案：你主动填写的昵称、性别、出生年份、身高、体重、活动量、目标类型与目标体重，用于计算每日热量与营养素目标。</view>
+    <view class="doc-li">3. 记录数据：你添加的饮食记录（食物、份量、餐次）与体重记录。</view>
+    <view class="doc-li">4. 对话内容：你与智能助手的对话文本，用于理解记录意图并生成回复。</view>
+
+    <view class="doc-h2">二、信息的使用目的</view>
+    <view class="doc-li">· 计算并展示你的每日热量与营养素目标、摄入进度与趋势</view>
+    <view class="doc-li">· 解析你的自然语言描述，生成对应的饮食记录</view>
+    <view class="doc-li">· 在应用内提供多轮对话上下文，使助手能联系前文回答</view>
+    <view class="doc-li">· 我们不将上述信息用于广告投放、用户画像或任何营销用途</view>
+
+    <view class="doc-h2">三、信息的存储与保护</view>
+    <view class="doc-li">· 数据存储于位于中华人民共和国境内的服务器数据库中</view>
+    <view class="doc-li">· 助手对话上下文仅临时缓存在内存数据库中，最长保留 30 分钟，超时自动清除</view>
+    <view class="doc-li">· 我们采用访问令牌鉴权，不同用户之间的数据彼此隔离，无法互相访问</view>
+    <view class="doc-li">· 我们不主动向任何第三方出售、出租你的个人信息</view>
+
+    <view class="doc-h2">四、第三方服务</view>
+    <view class="doc-p">
+      为实现智能对话功能，你的对话文本会通过加密通道传输至第三方大语言模型服务（DeepSeek）进行处理，以生成回复内容。该传输仅包含对话文本，不包含你的微信身份标识。除上述情形外，我们不会向第三方共享你的个人信息。
+    </view>
+
+    <view class="doc-h2">五、你的权利</view>
+    <view class="doc-li">· 你可以随时在「我的」页面查看和修改你的身体档案</view>
+    <view class="doc-li">· 你可以删除任意一条饮食或体重记录</view>
+    <view class="doc-li">· 你可以通过「清空助手对话记忆」立即清除对话上下文</view>
+    <view class="doc-li">· 如需删除全部数据或注销账号，可通过下方联系方式提出，我们将在 15 个工作日内处理</view>
+
+    <view class="doc-h2">六、未成年人保护</view>
+    <view class="doc-p">
+      本小程序面向成年人使用。若你未满 14 周岁，请在监护人陪同下阅读本政策，并在取得监护人同意后使用。
+    </view>
+
+    <view class="doc-h2">七、政策更新</view>
+    <view class="doc-p">
+      本政策可能因功能调整而更新，更新后将在本页面公布并标注最新日期。若涉及重大变更，我们会在小程序内显著位置提示。
+    </view>
+  </view>
+
+  <!-- ==================== 免责声明 ==================== -->
+  <view class="card delay-1">
+    <view class="doc-h">免责声明</view>
+
+    <view class="doc-h2">一、数据仅供参考</view>
+    <view class="doc-p">
+      本小程序中的食物热量与营养成分数据来源于公开的食物成分资料整理，为估算值。实际数值会因食材品种、烹饪方式、份量估算误差而存在偏差，仅供参考。
+    </view>
+
+    <view class="doc-h2">二、不构成医疗或营养建议</view>
+    <view class="doc-p">
+      本小程序提供的每日热量目标、营养素配比、饮食推荐等内容，均基于通用公式与常识规则计算得出，不构成任何医疗诊断、治疗方案或专业营养指导。请勿将其作为医疗决策依据。
+    </view>
+
+    <view class="doc-h2">三、特殊人群提示</view>
+    <view class="doc-p">
+      孕妇、哺乳期女性、未成年人、老年人，以及患有糖尿病、肾病、心血管疾病、进食障碍等疾病的人群，其营养需求具有特殊性。上述人群在使用本小程序前，应咨询执业医师或注册营养师。
+    </view>
+
+    <view class="doc-h2">四、责任限制</view>
+    <view class="doc-p">
+      因使用或依赖本小程序提供的数据与建议而产生的任何直接或间接后果，由使用者自行承担。我们不对数据的绝对准确性、完整性或适用性作出保证。
+    </view>
+
+    <view class="doc-h2">五、智能助手说明</view>
+    <view class="doc-p">
+      智能助手的回复由大语言模型生成，可能存在理解偏差或表述错误。对于涉及具体数字与记录的关键操作，请以页面实际展示的数据为准。
+    </view>
+  </view>
+
+  <view class="doc-foot">FitLife · 健身饮食管理</view>
+
+</view>

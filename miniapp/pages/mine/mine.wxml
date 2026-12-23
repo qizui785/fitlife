@@ -103,6 +103,15 @@
     </view>
   </view>
 
+  <!-- ============ 关于 ============ -->
+  <view class="card delay-3">
+    <view class="action-row" bindtap="openAbout" hover-class="action-hover">
+      <text class="action-text">隐私政策与免责声明</text>
+      <text class="action-arrow">›</text>
+    </view>
+  </view>
+
   <view class="footer">FitLife · 健身饮食管理</view>
+  <view class="footer-tip">本工具仅用于日常饮食记录，不构成医疗或营养建议</view>
 
 </view>
