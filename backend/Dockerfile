@@ -2,6 +2,9 @@
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 
+# 国内服务器直连 Maven Central 很慢，构建时走阿里云镜像
+COPY docker-settings.xml /root/.m2/settings.xml
+
 # 先拷 pom 再拷源码，源码变动时不会重复下载依赖
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
