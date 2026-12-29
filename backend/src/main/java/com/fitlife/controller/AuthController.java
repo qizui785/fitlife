@@ -4,6 +4,7 @@ import com.fitlife.common.Result;
 import com.fitlife.context.UserContext;
 import com.fitlife.dto.LoginRequest;
 import com.fitlife.dto.LoginResponse;
+import com.fitlife.dto.WebLoginRequest;
 import com.fitlife.entity.User;
 import com.fitlife.service.UserService;
 import jakarta.validation.Valid;
@@ -24,6 +25,12 @@ public class AuthController {
     @PostMapping("/login")
     public Result<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         return Result.ok(userService.login(request.getCode()));
+    }
+
+    /** 网页版登录：设备码换 token，不需要微信 */
+    @PostMapping("/web-login")
+    public Result<LoginResponse> webLogin(@Valid @RequestBody WebLoginRequest request) {
+        return Result.ok(userService.loginByDevice(request.getDeviceId()));
     }
 
     @GetMapping("/me")

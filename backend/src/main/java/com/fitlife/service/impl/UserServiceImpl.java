@@ -50,7 +50,16 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public LoginResponse login(String code) {
-        String openid = resolveOpenid(code);
+        return loginByOpenid(resolveOpenid(code));
+    }
+
+    @Override
+    public LoginResponse loginByDevice(String deviceId) {
+        // web_ 前缀与微信 openid 隔离，避免与 wx.mock 生成的 mock_ 账号撞车
+        return loginByOpenid("web_" + deviceId);
+    }
+
+    private LoginResponse loginByOpenid(String openid) {
         User user = userMapper.selectOne(Wrappers.<User>lambdaQuery().eq(User::getOpenid, openid));
         if (user == null) {
             user = createDefaultUser(openid);

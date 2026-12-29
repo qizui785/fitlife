@@ -69,29 +69,10 @@ services:
     networks:
       - fitlife
 
-  # 正式入口：Caddy 自动申请 Let's Encrypt 证书，对外只暴露 80/443
-  caddy:
-    image: caddy:2-alpine
-    container_name: fitlife-caddy
-    restart: unless-stopped
-    environment:
-      SITE_DOMAIN: ${SITE_DOMAIN:?请在 .env 里设置 SITE_DOMAIN，例如 api.example.com}
-      TZ: Asia/Shanghai
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - app
-    networks:
-      - fitlife
-
-  # 过渡期保留：8088 仍然可用，等 HTTPS 稳定后再删这一段
+  # 网页版 + API 网关：镜像内多阶段构建 web 静态资源，配置文件挂载进去
   nginx:
-    image: nginx:1.27-alpine
+    build:
+      context: ./web
     container_name: fitlife-nginx
     restart: unless-stopped
     ports:
@@ -102,6 +83,27 @@ services:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - app
+    networks:
+      - fitlife
+
+  # HTTPS 入口：拿到备案域名后填 SITE_DOMAIN，用 --profile https 启动，Caddy 自动申请证书并转发给 nginx
+  caddy:
+    profiles: ["https"]
+    image: caddy:2-alpine
+    container_name: fitlife-caddy
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
+      TZ: Asia/Shanghai
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - nginx
     networks:
       - fitlife
 

@@ -1,6 +1,6 @@
 # FitLife Agent - 智能饮食记录与营养管理助手
 
-基于大模型 Agent 的健身饮食管理小程序：用户用一句话就能记录饮食、查询当日摄入余额、获取饮食推荐，后端自动完成食物解析、营养计算与数据落库。独立完成后端（Spring Boot + AI Agent）、微信小程序前端及 Docker 部署，已上线公网可真机使用。
+基于大模型 Agent 的健身饮食管理应用：用户用一句话就能记录饮食、查询当日摄入余额、获取饮食推荐，后端自动完成食物解析、营养计算与数据落库。独立完成后端（Spring Boot + AI Agent）、微信小程序与网页版（Vue 3）双端前端及 Docker 部署，已上线公网可真机使用。网页版可直接在手机浏览器打开并添加到主屏幕，无需微信环境。
 
 ## 📱 截图预览
 
@@ -32,8 +32,9 @@
 | 缓存 / 记忆 | Redis（redis-stack） |
 | AI | Spring AI 1.0 + DeepSeek |
 | 流式输出 | SSE（Server-Sent Events） |
-| 前端 | 微信小程序原生（WXML / WXSS / JS）+ Canvas 2D 自绘图表 |
-| 部署 | Docker Compose + Nginx + 阿里云 Ubuntu |
+| 小程序前端 | 微信小程序原生（WXML / WXSS / JS）+ Canvas 2D 自绘图表 |
+| 网页前端 | Vue 3 + Vite + Vue Router，原生 Canvas 2D 图表，PWA 可添加到主屏幕 |
+| 部署 | Docker Compose + Nginx + 阿里云 Ubuntu（可选 Caddy 自动 HTTPS） |
 
 ## 🧠 核心设计亮点
 
@@ -64,6 +65,9 @@ Spring AI 的工具执行在线程池中，ThreadLocal 登录上下文无法传�
 ### 8. 全链路模型不可用降级
 大模型关闭 / 调用失败时，记录走规则解析、查询走模板回答、推荐走纯规则算法，**核心功能始终可用**——推荐算法本身用蛋白质缺口倒推主菜克数、剩余热量倒推主食，不依赖模型。
 
+### 9. 多端复用与无微信 Web 登录
+同一套后端同时服务小程序与网页版：小程序走 `wx.login` 的 code 换 openid，网页版走设备码 `/api/auth/web-login` 换 token，两者 openid 前缀隔离（`web_` / `mock_`）、互不影响。网页端直接用浏览器原生 `fetch` 流式读取 SSE，不需要小程序的 `enableChunked` 分块解码；前后端同源部署，无跨域配置成本。
+
 ## 📁 项目结构
 
 ```
@@ -79,7 +83,9 @@ fitlife/
 │       └── util/           # 营养测算工具
 ├── miniapp/                # 微信小程序前端
 │   └── pages/              # 今日 / 助手 / 记录 / 体重 / 我的
-├── deploy/                 # Nginx / MySQL 配置
+├── web/                    # 网页版前端（Vue 3 + Vite）
+│   └── src/views/          # 今日 / 助手 / 记录 / 体重 / 我的 / 隐私条款
+├── deploy/                 # Nginx / Caddy / MySQL 配置
 ├── sql/                    # 建表脚本 + 食物库种子数据
 ├── docker-compose.yml      # 本地开发（中间件）
 └── docker-compose.prod.yml # 生产部署（app + mysql + redis + nginx）
@@ -114,6 +120,14 @@ curl http://localhost:8080/api/health
 ### 3. 运行小程序
 用微信开发者工具导入 `miniapp` 目录，确认 `miniapp/utils/api.js` 中 `ENV` 设为 `local`（本地开发）或 `prod`（已部署后端），编译预览即可。
 
+### 4. 运行网页版
+```bash
+cd web
+npm install
+npm run dev
+```
+打开 `http://localhost:5173`。开发模式下 `/api` 由 Vite 代理到本机 `http://localhost:8080`，无需配置跨域。
+
 ## 🌐 生产部署
 
 1. 在服务器创建 `.env`（参考 `.env.example`），填入数据库密码、AI Key、小程序 AppID / Secret：
@@ -128,7 +142,13 @@ curl http://localhost:8080/api/health
    ```bash
    docker compose -f docker-compose.prod.yml up -d --build
    ```
+   `nginx` 服务的镜像会在构建阶段用 Node 打包 `web/`，同一 `8088` 端口同时托管网页版静态页面并反代 `/api`；手机浏览器访问 `http://服务器IP:8088` 即可使用，可「添加到主屏幕」。
 3. 放行云服务器安全组对应端口（默认 `8088`），小程序体验版开启调试模式即可真机访问。
+4. 可选 HTTPS（需要已备案域名解析到服务器）：在 `.env` 填入 `SITE_DOMAIN`，执行：
+   ```bash
+   docker compose -f docker-compose.prod.yml --profile https up -d
+   ```
+   Caddy 会自动申请并续期证书，将 HTTPS 流量转发给 nginx。同时把 `miniapp/utils/api.js` 的 `prod.baseUrl` 改成 `https://你的域名`。
 
 ## 🔑 环境变量
 
