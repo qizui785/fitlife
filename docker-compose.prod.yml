@@ -66,6 +66,10 @@ services:
       SMS_ACCESS_KEY_SECRET: ${SMS_ACCESS_KEY_SECRET:-}
       SMS_SIGN_NAME: ${SMS_SIGN_NAME:-}
       SMS_TEMPLATE_CODE: ${SMS_TEMPLATE_CODE:-}
+      # 拍照识别：阿里云百炼 Qwen-VL，填入百炼 API Key 即可启用
+      VISION_ENABLED: ${VISION_ENABLED:-true}
+      VISION_API_KEY: ${VISION_API_KEY:-}
+      VISION_MODEL: ${VISION_MODEL:-qwen-vl-plus}
       TZ: Asia/Shanghai
     depends_on:
       mysql:

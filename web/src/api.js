@@ -67,6 +67,41 @@ export function sendSmsCode(phone) {
   return request('/api/auth/sms/send', { method: 'POST', body: { phone }, auth: false })
 }
 
+/** 拍照识别食物：上传图片（multipart），返回候选食物与营养估值 */
+export async function recognizeFood(file) {
+  if (!getToken()) {
+    redirectToLogin()
+    throw new Error('请先登录')
+  }
+  const form = new FormData()
+  form.append('file', file)
+  let res
+  try {
+    res = await fetch(BASE + '/api/food/recognize', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + getToken() },
+      body: form
+    })
+  } catch (e) {
+    throw new Error('网络请求失败，请检查网络或服务是否可用')
+  }
+  if (res.status === 401) {
+    clearSession()
+    redirectToLogin()
+    throw new Error('登录已过期，请重新登录')
+  }
+  let json = null
+  try {
+    json = await res.json()
+  } catch (e) {
+    // 非 JSON 响应按状态码报错
+  }
+  if (res.status === 200 && json && json.code === 0) {
+    return json.data
+  }
+  throw new Error((json && json.msg) || '识别失败（' + res.status + '）')
+}
+
 /** 手机号 + 验证码登录，未注册手机号由后端自动注册 */
 export async function loginByPhone(phone, code) {
   const data = await request('/api/auth/phone-login', {
@@ -188,6 +223,7 @@ export const api = {
   board: date => request('/api/summary/today?date=' + encodeURIComponent(date)),
   logs: date => request('/api/food-log?date=' + encodeURIComponent(date)),
   searchFood: keyword => request('/api/food/search?limit=20&keyword=' + encodeURIComponent(keyword || '')),
+  recognizeFood,
   addFoodLog: data => request('/api/food-log', { method: 'POST', body: data }),
   removeFoodLog: id => request('/api/food-log/' + id, { method: 'DELETE' }),
   target: () => request('/api/target'),

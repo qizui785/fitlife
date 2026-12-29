@@ -32,6 +32,155 @@ const previewKcal = computed(() => {
   return round1(num(food.kcal100g) * weight / 100)
 })
 
+/* ------------------------------ 拍照识别 ------------------------------ */
+const fileInput = ref(null)
+const recognizing = ref(false)
+const recogItems = ref([])
+const recogNote = ref('')
+const showRecog = ref(false)
+const addingRecog = ref(false)
+
+function itemKcal(item) {
+  return round1(num(item.kcal100g) * num(item.grams) / 100)
+}
+
+const recogSelected = computed(() => recogItems.value.filter(item => item.matched && item.selected && num(item.grams) > 0))
+
+const recogTotalKcal = computed(() => round1(recogSelected.value.reduce((sum, item) => sum + itemKcal(item), 0)))
+
+function pickPhoto() {
+  if (recognizing.value) return
+  fileInput.value && fileInput.value.click()
+}
+
+/** 前端压缩：最长边 1024px，JPEG 0.85，控制上传体积与模型 token 成本 */
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      const maxSide = 1024
+      let width = img.naturalWidth || img.width
+      let height = img.naturalHeight || img.height
+      const scale = Math.min(1, maxSide / Math.max(width, height))
+      width = Math.max(1, Math.round(width * scale))
+      height = Math.max(1, Math.round(height * scale))
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, width, height)
+      ctx.drawImage(img, 0, 0, width, height)
+      canvas.toBlob(blob => {
+        if (!blob) {
+          reject(new Error('图片压缩失败'))
+          return
+        }
+        resolve(new File([blob], 'food.jpg', { type: 'image/jpeg' }))
+      }, 'image/jpeg', 0.85)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('无法读取这张图片，请换一张试试'))
+    }
+    img.src = url
+  })
+}
+
+function toEditableItem(item) {
+  const matched = !!item.matched && !!item.foodId
+  return {
+    key: Math.random().toString(36).slice(2),
+    recognizedName: item.recognizedName || item.foodName || '',
+    matched,
+    selected: matched,
+    foodId: item.foodId || null,
+    foodName: item.foodName || item.recognizedName || '',
+    grams: Math.max(1, Math.round(num(item.grams) || 100)),
+    kcal100g: num(item.kcal100g),
+    protein100g: num(item.protein100g),
+    carbs100g: num(item.carbs100g),
+    fat100g: num(item.fat100g),
+    confidence: num(item.confidence),
+    candidates: item.candidates || [],
+    showCandidates: false
+  }
+}
+
+async function onPickPhoto(event) {
+  const file = event.target.files && event.target.files[0]
+  event.target.value = ''
+  if (!file) return
+  if (!file.type || !file.type.startsWith('image/')) {
+    toast('请选择图片文件')
+    return
+  }
+  recognizing.value = true
+  try {
+    const compressed = await compressImage(file)
+    const data = await api.recognizeFood(compressed)
+    recogItems.value = (data.items || []).map(toEditableItem)
+    recogNote.value = data.note || ''
+    selected.value = null
+    showRecog.value = true
+  } catch (err) {
+    toast(err.message || '识别失败')
+  } finally {
+    recognizing.value = false
+  }
+}
+
+function chooseCandidate(item, candidate) {
+  item.matched = true
+  item.selected = true
+  item.foodId = candidate.id
+  item.foodName = candidate.name
+  item.kcal100g = num(candidate.kcal100g)
+  item.protein100g = num(candidate.protein100g)
+  item.carbs100g = num(candidate.carbs100g)
+  item.fat100g = num(candidate.fat100g)
+  item.showCandidates = false
+}
+
+function removeRecogItem(index) {
+  recogItems.value.splice(index, 1)
+}
+
+function closeRecog() {
+  if (addingRecog.value) return
+  showRecog.value = false
+}
+
+async function confirmRecog() {
+  if (addingRecog.value) return
+  const items = recogSelected.value
+  if (!items.length) {
+    toast('请至少选择一个已匹配的食物')
+    return
+  }
+  addingRecog.value = true
+  try {
+    for (const item of items) {
+      await api.addFoodLog({
+        foodId: item.foodId,
+        amountG: Math.round(num(item.grams)),
+        meal: mealIndex.value + 1,
+        source: 2
+      })
+    }
+    showRecog.value = false
+    toast('已记录 ' + items.length + ' 项')
+    loadLogs()
+  } catch (err) {
+    toast(err.message || '记录失败')
+    loadLogs()
+  } finally {
+    addingRecog.value = false
+  }
+}
+
 async function doSearch() {
   searching.value = true
   try {
@@ -108,6 +257,28 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="page">
+    <!-- 拍照识别入口 -->
+    <input
+      ref="fileInput"
+      type="file"
+      accept="image/*"
+      class="file-input"
+      @change="onPickPhoto"
+    />
+    <button class="photo-card" :class="{ busy: recognizing }" @click="pickPhoto">
+      <span class="photo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.8h6.4L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+          <circle cx="12" cy="12.3" r="3.4" />
+        </svg>
+      </span>
+      <span class="photo-main">
+        <span class="photo-title">{{ recognizing ? '正在识别图片…' : '拍照识别卡路里' }}</span>
+        <span class="photo-sub">拍一张食物照片，自动识别名称与分量，确认后计入记录</span>
+      </span>
+      <span class="photo-pill">{{ recognizing ? '识别中' : '去拍照' }}</span>
+    </button>
+
     <!-- 搜索栏 -->
     <div class="search-bar">
       <span class="search-icon"></span>
@@ -204,6 +375,95 @@ onBeforeUnmount(() => {
         </div>
 
         <button class="btn btn-primary" @click="confirmAdd">加入记录</button>
+      </div>
+    </transition>
+
+    <!-- 拍照识别结果确认弹层 -->
+    <transition name="fade">
+      <div v-if="showRecog" class="mask" @click="closeRecog"></div>
+    </transition>
+    <transition name="slide-up">
+      <div v-if="showRecog" class="sheet recog-sheet">
+        <div class="sheet-handle"></div>
+        <div class="between">
+          <div class="sheet-title">识别结果</div>
+          <span class="small muted">可改克数 / 删错误项</span>
+        </div>
+        <div class="sheet-sub">{{ recogNote }}</div>
+
+        <div v-if="recogItems.length" class="recog-list">
+          <div v-for="(item, index) in recogItems" :key="item.key" class="recog-row" :class="{ off: item.matched && !item.selected }">
+            <button
+              v-if="item.matched"
+              class="check"
+              :class="{ on: item.selected }"
+              @click="item.selected = !item.selected"
+            ></button>
+            <span v-else class="check warn"></span>
+
+            <div class="recog-main">
+              <div class="recog-name-line">
+                <span class="recog-name">{{ item.foodName }}</span>
+                <span v-if="!item.matched" class="tag tag-amber">未匹配</span>
+                <span v-else-if="item.recognizedName !== item.foodName" class="small muted">识别为「{{ item.recognizedName }}」</span>
+              </div>
+              <div v-if="item.matched" class="recog-sub num">
+                {{ item.kcal100g }} kcal/100g · 本项 {{ itemKcal(item) }} kcal
+              </div>
+              <div v-if="!item.matched" class="recog-unmatched">
+                <button
+                  class="candidate-pill"
+                  @click="item.showCandidates = !item.showCandidates"
+                >{{ item.showCandidates ? '收起候选' : '手动选一个匹配' }}</button>
+                <div v-if="item.showCandidates" class="candidate-list">
+                  <button
+                    v-for="candidate in item.candidates"
+                    :key="candidate.id"
+                    class="candidate"
+                    @click="chooseCandidate(item, candidate)"
+                  >{{ candidate.name }}</button>
+                  <span v-if="!item.candidates.length" class="small muted">没有候选，请在下方搜索添加</span>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="item.matched" class="recog-grams">
+              <input v-model="item.grams" class="grams-input num" type="number" inputmode="decimal" min="1" />
+              <span class="small muted">g</span>
+            </div>
+            <button class="recog-del" @click="removeRecogItem(index)">×</button>
+          </div>
+        </div>
+        <div v-else class="empty">
+          <div class="empty-mark"></div>
+          <span>没有识别到食物，试试在下方搜索添加</span>
+        </div>
+
+        <div v-if="recogItems.length" class="field-label meal-label">记到哪一餐</div>
+        <div v-if="recogItems.length" class="meal-seg">
+          <button
+            v-for="(name, index) in MEALS"
+            :key="name"
+            class="meal-seg-item"
+            :class="{ active: mealIndex === index }"
+            @click="mealIndex = index"
+          >{{ name }}</button>
+        </div>
+
+        <div v-if="recogItems.length" class="between recog-total">
+          <span class="preview-label">已选 {{ recogSelected.length }} 项</span>
+          <span>
+            <span class="preview-num num">{{ recogTotalKcal }}</span>
+            <span class="preview-unit"> kcal</span>
+          </span>
+        </div>
+
+        <button
+          v-if="recogItems.length"
+          class="btn btn-primary"
+          :disabled="addingRecog || !recogSelected.length"
+          @click="confirmRecog"
+        >{{ addingRecog ? '记录中…' : '确认记录 ' + recogSelected.length + ' 项' }}</button>
       </div>
     </transition>
   </div>
@@ -482,6 +742,225 @@ onBeforeUnmount(() => {
 .preview-unit {
   font-size: 12px;
   color: var(--ink-3);
+}
+
+/* ------------------------------ 拍照识别 ------------------------------ */
+.file-input {
+  display: none;
+}
+
+.photo-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  border-radius: 20px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, #312e81 0%, #6366f1 55%, #06b6d4 100%);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.26);
+  transition: transform 0.18s var(--ease), opacity 0.18s var(--ease);
+  animation: fade-up 0.4s var(--ease) both;
+}
+
+.photo-card:active {
+  transform: scale(0.98);
+}
+
+.photo-card.busy {
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.photo-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.photo-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.photo-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.photo-title {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.photo-sub {
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.photo-pill {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #4f46e5;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.recog-sheet {
+  max-height: 88%;
+  overflow-y: auto;
+}
+
+.recog-list {
+  margin-top: 12px;
+}
+
+.recog-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 0;
+  border-top: 1px dashed #f0f2f7;
+}
+
+.recog-row.off {
+  opacity: 0.5;
+}
+
+.check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #d5dae6;
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+}
+
+.check.on {
+  border-color: transparent;
+  background: var(--grad-brand);
+}
+
+.check.on::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(40deg);
+}
+
+.check.warn {
+  border-style: dashed;
+  border-color: #f0b24a;
+}
+
+.recog-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.recog-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.recog-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.recog-sub {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin-top: 3px;
+}
+
+.recog-unmatched {
+  margin-top: 6px;
+}
+
+.candidate-pill {
+  padding: 4px 10px;
+  border-radius: 11px;
+  background: #f1f4fa;
+  color: #5b5bd6;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.candidate-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.candidate {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #eef0ff;
+  color: #4f46e5;
+  font-size: 12px;
+}
+
+.recog-grams {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.grams-input {
+  width: 50px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafd;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  padding: 0 2px;
+}
+
+.recog-del {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--ink-4);
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.recog-total {
+  margin: 14px 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3f4ff, #eefbff);
 }
 
 /* 过渡 */

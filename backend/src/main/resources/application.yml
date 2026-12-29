@@ -19,6 +19,11 @@ spring:
       database: 0
       timeout: 3000ms
 
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 10MB
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
@@ -56,6 +61,15 @@ fitlife:
     model: deepseek-chat
     temperature: 0.3
     timeout-seconds: 25
+  # 拍照识别：阿里云百炼 Qwen-VL（OpenAI 兼容协议），key 放环境变量 VISION_API_KEY
+  # 未配置 key 时接口返回提示，其他功能不受影响
+  vision:
+    enabled: ${VISION_ENABLED:true}
+    base-url: ${VISION_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    api-key: ${VISION_API_KEY:}
+    model: ${VISION_MODEL:qwen-vl-plus}
+    timeout-seconds: 45
+    daily-limit: 30
 
 logging:
   level:

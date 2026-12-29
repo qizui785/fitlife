@@ -19,6 +19,7 @@
   - 趋势：「这周体重怎么样」
 - **今日看板**：当日热量摄入 / 目标 / 剩余，三大营养素（蛋白 / 碳水 / 脂肪）实时进度
 - **手动记录**：内置 580+ 常见食物库，支持按名称、别名、拼音搜索，按早 / 午 / 晚 / 加餐记录
+- **拍照识别**：拍一张食物照片，由阿里云百炼 Qwen-VL 识别食物名称与预估克数，后端匹配自有食物库计算营养，用户在确认弹层中修改克数后计入记录
 - **体重趋势**：记录体重并可视化近 30 天变化曲线
 - **目标自动测算**：基于 Mifflin-St Jeor 公式计算 BMR / TDEE，按减脂 / 维持 / 增肌自动拆分三大营养素目标
 
@@ -30,7 +31,7 @@
 | ORM | MyBatis-Plus 3.5 |
 | 数据库 | MySQL 8.0 |
 | 缓存 / 记忆 | Redis（redis-stack） |
-| AI | Spring AI 1.0 + DeepSeek |
+| AI | Spring AI 1.0 + DeepSeek（文本 Agent）、阿里云百炼 Qwen-VL（拍照识别） |
 | 流式输出 | SSE（Server-Sent Events） |
 | 小程序前端 | 微信小程序原生（WXML / WXSS / JS）+ Canvas 2D 自绘图表 |
 | 网页前端 | Vue 3 + Vite + Vue Router，原生 Canvas 2D 图表，PWA 可添加到主屏幕 |
@@ -171,6 +172,9 @@ npm run dev
 | `SMS_ACCESS_KEY_SECRET` | 阿里云 AccessKey Secret（启用短信时必填） | 空 |
 | `SMS_SIGN_NAME` | 阿里云短信签名（需审核通过） | 空 |
 | `SMS_TEMPLATE_CODE` | 阿里云短信模板 Code（变量名需为 `code`） | 空 |
+| `VISION_ENABLED` | 是否启用拍照识别 | true |
+| `VISION_API_KEY` | 阿里云百炼 API Key（拍照识别必填，留空则接口提示未配置） | 空 |
+| `VISION_MODEL` | 视觉模型名称（默认 `qwen-vl-plus`，可换 `qwen-vl-max`） | qwen-vl-plus |
 
 ## 📄 License
 
