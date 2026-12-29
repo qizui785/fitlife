@@ -1,7 +1,12 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { api, login, clearToken } from '../api'
+import { useRouter } from 'vue-router'
+import { api } from '../api'
+import { getUser, clearSession } from '../session'
 import { toast } from '../toast'
+
+const router = useRouter()
+const currentUser = getUser()
 
 const GENDERS = ['未知', '男', '女']
 const ACTIVITIES = ['久坐', '轻度活动', '中度活动', '高强度']
@@ -90,14 +95,15 @@ async function clearMemory() {
   }
 }
 
-async function relogin() {
-  clearToken()
-  try {
-    await login()
-    toast('已重新登录')
-  } catch (err) {
-    toast(err.message || '登录失败')
-  }
+function logout() {
+  if (!window.confirm('确定退出当前账号吗？')) return
+  clearSession()
+  router.replace('/login')
+}
+
+function maskPhone(phone) {
+  if (!phone) return ''
+  return phone.slice(0, 3) + '****' + phone.slice(-4)
 }
 
 onMounted(load)
@@ -112,6 +118,7 @@ onMounted(load)
       <div class="profile-main">
         <div class="nickname">{{ displayName }}</div>
         <div class="profile-sub">{{ subTitle }}</div>
+        <div v-if="currentUser && currentUser.phone" class="profile-phone num">{{ maskPhone(currentUser.phone) }}</div>
       </div>
     </section>
 
@@ -206,8 +213,8 @@ onMounted(load)
         <span class="action-text">清空助手对话记忆</span>
         <span class="action-arrow">›</span>
       </button>
-      <button class="action-row" @click="relogin">
-        <span class="action-text">重新登录（换取新 token）</span>
+      <button class="action-row" @click="logout">
+        <span class="action-text logout-text">退出登录</span>
         <span class="action-arrow">›</span>
       </button>
       <div class="action-row">
@@ -287,6 +294,16 @@ onMounted(load)
   margin-top: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.72);
+}
+
+.profile-phone {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.action-text.logout-text {
+  color: var(--coral);
 }
 
 .form-row {

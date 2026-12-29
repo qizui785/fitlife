@@ -2,42 +2,19 @@
  * 网页版统一访问层
  * - 生产环境与后端同源（nginx 同时托管静态资源与 /api 反代）
  * - 本地开发由 vite proxy 把 /api 转发到 http://localhost:8080
- * - 登录：localStorage 里持久化一个设备码，后端 /api/auth/web-login 换成 token
+ * - 登录：手机号 + 短信验证码，token 存在 localStorage，401 自动跳登录页
  */
+import router from './router'
+import { getToken, clearSession, setSession } from './session'
+
 const BASE = import.meta.env.VITE_API_BASE || ''
 
-const TOKEN_KEY = 'fitlife_web_token'
-const DEVICE_KEY = 'fitlife_web_device'
-
-function randomId(len) {
-  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
-  let out = ''
-  const cryptoObj = typeof crypto !== 'undefined' ? crypto : null
-  if (cryptoObj && cryptoObj.getRandomValues) {
-    const buf = new Uint8Array(len)
-    cryptoObj.getRandomValues(buf)
-    for (let i = 0; i < len; i++) out += chars[buf[i] % chars.length]
-    return out
+function redirectToLogin() {
+  const current = router.currentRoute.value
+  if (current.path !== '/login') {
+    const query = current.fullPath && current.fullPath !== '/' ? { redirect: current.fullPath } : {}
+    router.replace({ path: '/login', query })
   }
-  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)]
-  return out
-}
-
-export function getDeviceId() {
-  let id = localStorage.getItem(DEVICE_KEY)
-  if (!id) {
-    id = 'w' + randomId(16)
-    localStorage.setItem(DEVICE_KEY, id)
-  }
-  return id
-}
-
-function getToken() {
-  return localStorage.getItem(TOKEN_KEY)
-}
-
-export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY)
 }
 
 async function raw(path, options = {}) {
@@ -66,45 +43,39 @@ async function raw(path, options = {}) {
   return { status: res.status, json }
 }
 
-let loginPromise = null
-
-export function login() {
-  if (!loginPromise) {
-    loginPromise = raw('/api/auth/web-login', {
-      method: 'POST',
-      body: { deviceId: getDeviceId() },
-      auth: false
-    })
-      .then(({ status, json }) => {
-        if (status === 200 && json && json.code === 0 && json.data) {
-          localStorage.setItem(TOKEN_KEY, json.data.token)
-          return json.data
-        }
-        throw new Error((json && json.msg) || '登录失败')
-      })
-      .finally(() => {
-        loginPromise = null
-      })
-  }
-  return loginPromise
-}
-
-/** 带登录态的请求：无 token 先登录；401 清 token 重登一次再重放 */
+/** 带登录态的请求：无 token 跳登录页；401 清会话后跳登录页 */
 export async function request(path, options = {}) {
   const needAuth = options.auth !== false
   if (needAuth && !getToken()) {
-    await login()
+    redirectToLogin()
+    throw new Error('请先登录')
   }
-  let res = await raw(path, options)
+  const res = await raw(path, options)
   if (needAuth && res.status === 401) {
-    clearToken()
-    await login()
-    res = await raw(path, options)
+    clearSession()
+    redirectToLogin()
+    throw new Error('登录已过期，请重新登录')
   }
   if (res.status === 200 && res.json && res.json.code === 0) {
     return res.json.data
   }
   throw new Error((res.json && res.json.msg) || '请求失败（' + res.status + '）')
+}
+
+/** 发送手机验证码；未接入真实短信时 mock 模式会回传 devCode */
+export function sendSmsCode(phone) {
+  return request('/api/auth/sms/send', { method: 'POST', body: { phone }, auth: false })
+}
+
+/** 手机号 + 验证码登录，未注册手机号由后端自动注册 */
+export async function loginByPhone(phone, code) {
+  const data = await request('/api/auth/phone-login', {
+    method: 'POST',
+    body: { phone, code },
+    auth: false
+  })
+  setSession(data.token, data.user)
+  return data
 }
 
 /**
@@ -116,6 +87,12 @@ export function agentChatStream(message, handlers = {}) {
   const controller = new AbortController()
   let finished = false
   let aborted = false
+
+  if (!getToken()) {
+    h.onError && h.onError(new Error('请先登录'))
+    redirectToLogin()
+    return { abort() {} }
+  }
 
   const invoke = (event, payload) => {
     if (event === 'meta') {
@@ -153,9 +130,6 @@ export function agentChatStream(message, handlers = {}) {
 
   ;(async () => {
     try {
-      if (!getToken()) {
-        await login()
-      }
       const res = await fetch(BASE + '/api/agent/chat/stream', {
         method: 'POST',
         headers: {
@@ -166,7 +140,8 @@ export function agentChatStream(message, handlers = {}) {
         signal: controller.signal
       })
       if (res.status === 401) {
-        clearToken()
+        clearSession()
+        redirectToLogin()
         throw new Error('登录已过期')
       }
       if (!res.ok || !res.body) {

@@ -17,6 +17,8 @@ public class User {
     private Long id;
 
     private String openid;
+    /** 手机号：网页版登录标识，微信登录的用户可为空 */
+    private String phone;
     private String nickname;
     private String avatarUrl;
     private Integer gender;

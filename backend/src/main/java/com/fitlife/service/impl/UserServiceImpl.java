@@ -54,15 +54,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public LoginResponse loginByDevice(String deviceId) {
-        // web_ 前缀与微信 openid 隔离，避免与 wx.mock 生成的 mock_ 账号撞车
-        return loginByOpenid("web_" + deviceId);
+    public LoginResponse loginByPhone(String phone) {
+        User user = userMapper.selectOne(Wrappers.<User>lambdaQuery().eq(User::getPhone, phone));
+        if (user == null) {
+            // phone_ 前缀与微信 openid 隔离，避免与 wx.mock 生成的 mock_ 账号撞车
+            user = createDefaultUser("phone_" + phone, phone);
+        }
+        return new LoginResponse(issueToken(user), user);
     }
 
     private LoginResponse loginByOpenid(String openid) {
         User user = userMapper.selectOne(Wrappers.<User>lambdaQuery().eq(User::getOpenid, openid));
         if (user == null) {
-            user = createDefaultUser(openid);
+            user = createDefaultUser(openid, null);
         }
         return new LoginResponse(issueToken(user), user);
     }
@@ -107,10 +111,14 @@ public class UserServiceImpl implements UserService {
         return user;
     }
 
-    private User createDefaultUser(String openid) {
+    private User createDefaultUser(String openid, String phone) {
         User user = new User();
         user.setOpenid(openid);
-        user.setNickname("用户" + openid.substring(Math.max(0, openid.length() - 4)));
+        user.setPhone(phone);
+        String suffix = phone != null
+                ? phone.substring(phone.length() - 4)
+                : openid.substring(Math.max(0, openid.length() - 4));
+        user.setNickname("用户" + suffix);
         user.setGender(0);
         user.setBirthYear(2000);
         user.setHeightCm(new BigDecimal("170.0"));

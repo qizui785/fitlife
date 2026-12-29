@@ -60,6 +60,12 @@ services:
       WX_APPID: ${WX_APPID:-}
       WX_SECRET: ${WX_SECRET:-}
       WX_MOCK: ${WX_MOCK:-true}
+      # 短信登录：SMS_ENABLED=false 时为 mock 模式（验证码回传前端），填好阿里云短信参数后改 true
+      SMS_ENABLED: ${SMS_ENABLED:-false}
+      SMS_ACCESS_KEY_ID: ${SMS_ACCESS_KEY_ID:-}
+      SMS_ACCESS_KEY_SECRET: ${SMS_ACCESS_KEY_SECRET:-}
+      SMS_SIGN_NAME: ${SMS_SIGN_NAME:-}
+      SMS_TEMPLATE_CODE: ${SMS_TEMPLATE_CODE:-}
       TZ: Asia/Shanghai
     depends_on:
       mysql:

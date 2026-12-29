@@ -13,7 +13,8 @@ USE `fitlife`;
 -- ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `app_user` (
   `id`               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `openid`           VARCHAR(64)     NOT NULL                COMMENT '微信 openid，登录唯一标识',
+  `openid`           VARCHAR(64)     NOT NULL                COMMENT '微信 openid / 网页版 phone_xxx，登录唯一标识',
+  `phone`            VARCHAR(20)              DEFAULT NULL    COMMENT '手机号，网页版登录标识，微信用户可为空',
   `nickname`         VARCHAR(64)     NOT NULL DEFAULT ''      COMMENT '昵称',
   `avatar_url`       VARCHAR(512)    NOT NULL DEFAULT ''      COMMENT '头像地址',
   `gender`           TINYINT         NOT NULL DEFAULT 0       COMMENT '0 未知 1 男 2 女',
@@ -26,7 +27,8 @@ CREATE TABLE IF NOT EXISTS `app_user` (
   `created_at`       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uk_openid` (`openid`)
+  UNIQUE KEY `uk_openid` (`openid`),
+  UNIQUE KEY `uk_phone` (`phone`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COMMENT = '用户档案';
 
 -- ---------------------------------------------------------------

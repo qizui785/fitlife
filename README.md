@@ -65,8 +65,8 @@ Spring AI 的工具执行在线程池中，ThreadLocal 登录上下文无法传�
 ### 8. 全链路模型不可用降级
 大模型关闭 / 调用失败时，记录走规则解析、查询走模板回答、推荐走纯规则算法，**核心功能始终可用**——推荐算法本身用蛋白质缺口倒推主菜克数、剩余热量倒推主食，不依赖模型。
 
-### 9. 多端复用与无微信 Web 登录
-同一套后端同时服务小程序与网页版：小程序走 `wx.login` 的 code 换 openid，网页版走设备码 `/api/auth/web-login` 换 token，两者 openid 前缀隔离（`web_` / `mock_`）、互不影响。网页端直接用浏览器原生 `fetch` 流式读取 SSE，不需要小程序的 `enableChunked` 分块解码；前后端同源部署，无跨域配置成本。
+### 9. 多端复用与手机号验证码登录
+同一套后端同时服务小程序与网页版：小程序走 `wx.login` 的 code 换 openid，网页版走「手机号 + 短信验证码」登录（`POST /api/auth/sms/send`、`POST /api/auth/phone-login`），未注册手机号验证后自动建档；openid 前缀隔离（`phone_` / `mock_`）、互不影响。验证码存 Redis 5 分钟有效、60 秒发送限流、一次性使用；默认 mock 模式直接回传验证码方便自用，填好阿里云短信参数后一键切换真实发送。网页端直接用浏览器原生 `fetch` 流式读取 SSE，不需要小程序的 `enableChunked` 分块解码；前后端同源部署，无跨域配置成本。
 
 ## 📁 项目结构
 
@@ -166,6 +166,11 @@ npm run dev
 | `WX_APPID` | 小程序 AppID（正式版必填） | 空 |
 | `WX_SECRET` | 小程序 Secret（正式版必填） | 空 |
 | `WX_MOCK` | 是否 mock 登录（本地 true / 生产 false） | true |
+| `SMS_ENABLED` | 是否启用真实阿里云短信（false 为 mock，验证码回传前端） | false |
+| `SMS_ACCESS_KEY_ID` | 阿里云 AccessKey ID（启用短信时必填） | 空 |
+| `SMS_ACCESS_KEY_SECRET` | 阿里云 AccessKey Secret（启用短信时必填） | 空 |
+| `SMS_SIGN_NAME` | 阿里云短信签名（需审核通过） | 空 |
+| `SMS_TEMPLATE_CODE` | 阿里云短信模板 Code（变量名需为 `code`） | 空 |
 
 ## 📄 License
 
