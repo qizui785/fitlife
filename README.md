@@ -138,13 +138,20 @@ npm run dev
    WX_SECRET=你的secret
    WX_MOCK=false
    ```
-2. 一键启动：
+2. 构建前端并上传静态资源（服务器无需 Node，本地执行）：
+   ```bash
+   cd web
+   npm ci
+   npm run build
+   ```
+   把生成的 `web/dist` 目录上传到服务器的 `/opt/fitlife/web/dist`。
+3. 一键启动：
    ```bash
    docker compose -f docker-compose.prod.yml up -d --build
    ```
-   `nginx` 服务的镜像会在构建阶段用 Node 打包 `web/`，同一 `8088` 端口同时托管网页版静态页面并反代 `/api`；手机浏览器访问 `http://服务器IP:8088` 即可使用，可「添加到主屏幕」。
-3. 放行云服务器安全组对应端口（默认 `8088`），小程序体验版开启调试模式即可真机访问。
-4. 可选 HTTPS（需要已备案域名解析到服务器）：在 `.env` 填入 `SITE_DOMAIN`，执行：
+   同一 `8088` 端口由 nginx 托管 `web/dist` 静态页面并反代 `/api`；手机浏览器访问 `http://服务器IP:8088` 即可使用。
+4. 放行云服务器安全组对应端口（默认 `8088`），小程序体验版开启调试模式即可真机访问。
+5. 可选 HTTPS（需要已备案域名解析到服务器）：在 `.env` 填入 `SITE_DOMAIN`，执行：
    ```bash
    docker compose -f docker-compose.prod.yml --profile https up -d
    ```

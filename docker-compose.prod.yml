@@ -69,10 +69,9 @@ services:
     networks:
       - fitlife
 
-  # 网页版 + API 网关：镜像内多阶段构建 web 静态资源，配置文件挂载进去
+  # 网页版 + API 网关：静态资源在本地 npm run build 后随代码上传到 web/dist，直接挂载
   nginx:
-    build:
-      context: ./web
+    image: nginx:1.27-alpine
     container_name: fitlife-nginx
     restart: unless-stopped
     ports:
@@ -81,6 +80,7 @@ services:
       - "8088:80"
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/dist:/usr/share/nginx/html:ro
     depends_on:
       - app
     networks:
