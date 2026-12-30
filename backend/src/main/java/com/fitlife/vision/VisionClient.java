@@ -42,7 +42,9 @@ public class VisionClient {
 
     private final VisionProperties props;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    // 强制 HTTP/1.1：JDK HttpClient 默认尝试 HTTP/2，部分网关会直接 reset 连接
     private final HttpClient httpClient = HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
@@ -103,7 +105,7 @@ public class VisionClient {
         } catch (BizException e) {
             throw e;
         } catch (Exception e) {
-            log.warn("Qwen-VL 调用异常：{}", e.getMessage());
+            log.warn("Qwen-VL 调用异常：{}", e.toString());
             throw new BizException(502, "视觉模型调用失败，请稍后重试");
         }
         return parse(responseBody);

@@ -174,7 +174,7 @@ npm run dev
 | `SMS_TEMPLATE_CODE` | 阿里云短信模板 Code（变量名需为 `code`） | 空 |
 | `VISION_ENABLED` | 是否启用拍照识别 | true |
 | `VISION_API_KEY` | 阿里云百炼 API Key（拍照识别必填，留空则接口提示未配置） | 空 |
-| `VISION_MODEL` | 视觉模型名称（默认 `qwen-vl-plus`，可换 `qwen-vl-max`） | qwen-vl-plus |
+| `VISION_MODEL` | 视觉模型名称（默认 `qwen3-vl-plus`，按百炼控制台可用模型填写） | qwen3-vl-plus |
 
 ## 📄 License
 

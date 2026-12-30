@@ -20,7 +20,7 @@ public class VisionProperties {
 
     private String apiKey = "";
 
-    private String model = "qwen-vl-plus";
+    private String model = "qwen3-vl-plus";
 
     private int timeoutSeconds = 45;
 

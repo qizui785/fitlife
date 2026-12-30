@@ -67,7 +67,7 @@ fitlife:
     enabled: ${VISION_ENABLED:true}
     base-url: ${VISION_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
     api-key: ${VISION_API_KEY:}
-    model: ${VISION_MODEL:qwen-vl-plus}
+    model: ${VISION_MODEL:qwen3-vl-plus}
     timeout-seconds: 45
     daily-limit: 30
 
